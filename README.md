@@ -37,5 +37,3 @@ Both plotting scripts ran successfully during the correction pass. Full-record r
 ## Simulation dependencies and attribution
 
 Use LTspice and the appropriate model revisions. The final schematic is `Simulation/Final design/Project.asc`. See [external dependencies](Simulation/Models/external/README.md) for acquisition instructions. The downloaded models are third-party resources, not claimed as original work. Their copyright notices and terms remain applicable. Unresolved external model bytes are retained in the private working copy, not bundled in the proposed public distribution. AI-assisted models and symbols are identified in the provenance notes. Fresh LTspice execution was not verified during the correction pass.
-
-No project-wide license has been selected by the author yet; third-party models are not covered by any future project license.
