@@ -1,0 +1,411 @@
+
+\section{Reproducibility and Repository Map}
+\label{sec:reproducibility}
+
+The supporting project materials are organized
+to facilitate inspection, reproduction, and
+subsequent development of the buck-converter
+investigation.
+
+The reproducibility framework distinguishes
+between circuit configurations, original
+measurement records, analysis procedures,
+processed results, and report-generation
+files.
+
+
+\subsection{Software Environment}
+
+The principal software tools employed
+in the investigation are summarized in
+\cref{tab:reproducibility-software}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Software tools and their associated roles.}
+    \label{tab:reproducibility-software}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+        \toprule
+
+        \textbf{Software} &
+        \textbf{Version / configuration} &
+        \textbf{Application} \\
+
+        \midrule
+
+        LTspice &
+        26.0.2, as originally documented &
+        Switching-circuit simulation \\
+
+        Python &
+        Version not recorded in the
+        original report &
+        Experimental waveform processing \\
+
+        LaTeX &
+        pdfLaTeX with BibTeX &
+        Technical-report preparation \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The simulation software and component-model
+definitions influence the numerical results.
+
+The data-processing environment additionally
+affects waveform extraction, processing,
+and figure generation.
+
+Exact software versions and dependencies
+should be retained with the corresponding
+repository release wherever available.
+
+
+\subsection{Organization of Supporting Materials}
+
+The supporting project materials are
+classified according to their purpose:
+
+\begin{description}
+
+    \item[Simulation.]
+    LTspice circuit configurations,
+    required semiconductor models,
+    simulation directives, and exported
+    numerical results.
+
+    \item[Experimental characterization.]
+    Original oscilloscope captures,
+    available waveform CSV files,
+    measurement records, and
+    experimental operating conditions.
+
+    \item[Analysis.]
+    Data-processing procedures,
+    numerical calculations, and
+    regenerated performance figures.
+
+    \item[Prototype.]
+    Photographs and documentation
+    of the physical circuit implementation.
+
+    \item[Documentation.]
+    Technical-report source files,
+    bibliography, figure assets,
+    and reproducibility instructions.
+
+\end{description}
+
+Original measurement records should be
+preserved separately from processed data
+and regenerated figures.
+
+This separation permits subsequent
+changes to the analysis procedure
+without modifying the underlying
+experimental evidence.
+
+
+\subsection{Evidence Map}
+\label{subsec:evidence-map}
+
+The principal supporting evidence for
+the reported results is summarized in
+\cref{tab:evidence-map}.
+
+The map identifies the relevant
+characterization records and report
+locations. The exact repository paths and commands are listed below.
+
+
+\begin{table}[htbp]
+    \centering
+    \caption{Mapping of report results to supporting
+    engineering evidence.}
+    \label{tab:evidence-map}
+    \small
+    \renewcommand{\arraystretch}{1.35}
+
+    \begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+        \toprule
+
+        \textbf{Report item} &
+        \textbf{Supporting evidence} &
+        \textbf{Operating conditions} \\
+
+        \midrule
+
+        Complete circuit schematic &
+        LTspice schematic and
+        corresponding circuit configuration &
+        Closed-loop converter \\
+
+        PWM characterization &
+        Oscilloscope captures and
+        recorded duty-cycle measurements &
+        $V_{\mathrm{CTRL}}=
+        \SIrange{0.5}{1}{\volt}$ \\
+
+        Open-loop operation &
+        Switching-node captures and
+        recorded operating points &
+        $R_L=\SI{22}{\ohm}$;
+        $V_{\mathrm{in}}=3,4,5$ V \\
+
+        Line regulation &
+        Simulation sweeps and
+        experimental voltage measurements &
+        $R_L=\SI{22}{\ohm}$;
+        $V_{\mathrm{in}}=\SIrange{3}{5}{\volt}$ \\
+
+        Load regulation &
+        Simulation sweeps and
+        switching-node captures &
+        $R_L=12,22,47,120~\Omega$;
+        $V_{\mathrm{in}}=3,5$ V \\
+
+        Output-voltage ripple &
+        Simulation waveforms,
+        output-probe and background
+        acquisitions, and processed results &
+        $R_L=12,120~\Omega$;
+        $V_{\mathrm{in}}=3,5$ V \\
+
+        Stage efficiency &
+        Simulated average powers and
+        experimental supply measurements &
+        $R_L=\SI{22}{\ohm}$;
+        $V_{\mathrm{in}}=\SIrange{3}{5}{\volt}$ \\
+
+        Prototype implementation &
+        Photograph and component
+        inventory &
+        Physical converter implementation \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+
+\subsection{Simulation Reproduction Procedure}
+
+Reproduction of the simulation results
+requires the circuit configuration
+associated with the reported operating
+conditions.
+
+The general procedure is:
+
+\begin{enumerate}
+
+    \item Open the corresponding LTspice
+    circuit configuration.
+
+    \item Resolve the required external
+    semiconductor model dependencies.
+
+    \item Verify the input voltage,
+    load resistance, PWM ramp,
+    limiter reference, and auxiliary
+    supply conditions.
+
+    \item Confirm the transient-analysis
+    duration and numerical solver settings.
+
+    \item Execute the simulation using
+    the corresponding measurement directives.
+
+    \item Extract the required voltages,
+    currents, duty cycles, ripple
+    magnitudes, and average powers over
+    the documented observation intervals.
+
+    \item Compare the extracted quantities
+    with the corresponding reported results.
+
+\end{enumerate}
+
+The operating points and observation
+intervals for the original steady-state
+simulations are summarized in
+\cref{tab:simulation-test-matrix}.
+
+Exact numerical reproduction additionally
+depends on the component-model revisions,
+solver options, initial conditions,
+maximum timestep, and waveform-storage
+settings.
+
+Historical and revised simulation
+configurations should be evaluated
+separately when these settings or the
+circuit architecture differ.
+
+
+\subsection{Experimental Data-Processing Procedure}
+
+The experimental ripple analysis
+requires the output-probe and
+shorted-probe background waveform
+records for the corresponding operating
+condition.
+
+The general processing procedure is:
+
+\begin{enumerate}
+
+    \item Import the original waveform
+    data without modifying the source files.
+
+    \item Verify the waveform units,
+    sample counts, and time coordinates.
+
+    \item Remove the respective waveform
+    mean values.
+
+    \item Form the approximate residual
+    using the documented subtraction procedure.
+
+    \item Calculate the peak-to-peak
+    magnitude of each waveform.
+
+    \item Generate the corresponding
+    output, background, and residual plots.
+
+    \item Compare the processed values
+    with the results reported in
+    \cref{tab:combined-ripple-results}.
+
+\end{enumerate}
+
+Point-by-point subtraction requires
+compatible waveform sample grids.
+
+Any interpolation, resampling, or
+time-alignment procedure introduced
+during subsequent analysis must be
+documented separately from the original
+processing methodology.
+
+The approximate residual should not
+be interpreted as a calibrated
+noise-free ripple measurement.
+
+
+\subsection{Efficiency-Calculation Reproduction}
+
+The simulation efficiency calculations
+use average instantaneous input and
+output powers, as described in
+\cref{subsec:simulation-data-extraction}.
+
+The experimental efficiency calculations
+use the recorded main-supply voltage,
+input-current reading, measured output
+voltage, and nominal load resistance.
+
+For consistent comparison, the
+main-input-referenced power-stage
+efficiency is evaluated separately
+from the overall prototype efficiency.
+
+The comparative efficiency figure
+should include simulated and experimental
+power-stage efficiencies evaluated
+under corresponding operating conditions.
+
+Auxiliary control-circuit consumption
+is accounted for separately in the
+overall efficiency calculation.
+
+The generated figures and numerical
+tables should be derived from the same
+verified source data to prevent
+inconsistencies between the report
+and repository.
+
+
+\subsection{Technical-Report Compilation}
+
+The technical report is maintained as
+a modular LaTeX project.
+
+The root document is \texttt{main.tex},
+which includes the preamble, front
+matter, individual report sections,
+bibliography, and appendices.
+
+The report can be compiled using
+
+\begin{verbatim}
+latexmk -pdf main.tex
+\end{verbatim}
+
+from the root of the LaTeX project.
+
+The supplied latexmk configuration
+places the generated PDF and
+intermediate compilation files in
+the \texttt{build/} directory.
+
+Alternatively, the project may be
+compiled using the pdfLaTeX compiler
+in Overleaf, with BibTeX used for
+bibliography generation.
+
+The original figure-directory structure
+and relative paths must be preserved
+to ensure successful compilation.
+
+
+\subsection{Release and Version Identification}
+
+A reproducible project release should
+associate the final technical report
+with a specific revision of the
+supporting repository.
+
+The release documentation should
+identify:
+
+\begin{itemize}
+
+    \item The repository URL and
+    corresponding revision identifier.
+
+    \item The simulation configurations
+    used to generate the final results.
+
+    \item The original measurement records
+    and corresponding analysis procedures.
+
+    \item The software dependencies and
+    figure-generation instructions.
+
+    \item The attribution and applicable
+    terms of third-party materials.
+
+\end{itemize}
+
+The report and repository should
+preserve the distinction between
+historical characterization results
+and subsequent corrected analyses.
+
+No public repository URL, commit or release identifier has yet been assigned. The release record should identify the actual revision after publication staging; no identifier is invented here.
+
+\subsection{Repository Paths and Tested Commands}
+
+The following paths are relative to the repository root. The final efficiency schematic is \path{Simulation/Final design/Project.asc}. Model dependencies and their acquisition instructions are in \path{Documentation/model-provenance.md} and \path{Simulation/Models/external/README.md}. Component fixture results are in \path{Documentation/component-characterization/historical-validation/}. Experimental measurement tables and captures are in \path{Experimental results/} under PWM characterization, Open loop characterization, Line regulation, Load regulation and Efficiency. The raw ripple captures, manifest and processed data are in \path{Experimental results/Output ripple/}. Historical light-load plots are retained in its historical plots directory. The historical line-step extraction is documented in \path{Documentation/historical-line-transient.md}; its original raw archive is not included.
+
+From the repository root, with Python, NumPy and Matplotlib installed, run:
+\begin{verbatim}
+python "Experimental results/Output ripple/scripts/plot_buck_ripple.py"
+python "Experimental results/Efficiency/plot_efficiency.py"
+\end{verbatim}
+Both commands were executed successfully on the corrected working copy using NumPy 2.3.5 and Matplotlib 3.10.8. The full-record ripple values reproduced the stored summary to its stated rounding; the plots display the 0--20~$\mu$s interval. The light-load roles remain inferred. The efficiency plot contains only the two main-input-referenced series. Fresh LTspice execution was not established by the audit; the original simulation results are archived results, not newly executed ones.
+

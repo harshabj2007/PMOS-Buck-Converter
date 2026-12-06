@@ -1,0 +1,16 @@
+* AO3401A PM-1B: RDS(on) at 100 mA and 3/4/5 V gate drive
+* Forced load current is positive D -> ground; V(S,D) should be positive.
+.include "../../../Models/external/AO3401A.mod"
+.temp 27
+.param VIN=3
+VSRC S 0 {VIN}
+VGATE G 0 0
+ILOAD D 0 0.1
+XQ1 D G S AO3401A
+.step param VIN list 3 4 5
+.dc ILOAD 0.05 0.15 0.01
+.meas DC VDROP_100m FIND V(S,D) AT=0.1
+.meas DC RON_100m PARAM VDROP_100m/0.1
+.meas DC P_ON_100m PARAM VDROP_100m*0.1
+* P_ON is instantaneous conduction power at 100 mA, not converter loss.
+.end

@@ -1,0 +1,55 @@
+
+* TLC372CP CUSTOM DUAL COMPARATOR MODEL
+* Experimental datasheet-calibrated model, v0.1
+* For LTspice simulation
+*
+* Not an exact reconstruction of TI silicon.
+*
+* Physical DIP-8 pin order:
+* 1 OUT1  2 IN1-  3 IN1+  4 GND
+* 5 IN2+ 6 IN2-  7 OUT2  8 VDD
+
+.SUBCKT TLC372_CHANNEL INP INM VDD VSS OUT PARAMS: VOS=0
+
+* High-impedance comparator inputs
+IINP INP VSS 5p
+IINM INM VSS 5p
+RINP INP VSS 1T
+RINM INM VSS 1T
+
+* Decision stage
+* Positive differential -> output released
+* Negative differential -> output pulled LOW
+BRAW RAW VSS V={0.5*(1-tanh((V(INP,INM)-VOS)/2m))*limit((V(VDD,VSS)-2.5)/0.5,0,1)}
+
+* Dynamic switching response
+BTRACK DEL VSS I={(V(DEL,VSS)-V(RAW,VSS))*(1.167m+7m*abs(V(INP,INM))/(abs(V(INP,INM))+20m))}
+CDEL DEL VSS 1n
+RDEL DEL VSS 1G
+
+* Internal output-MOSFET gate control
+BGDRV GDRV VSS V={2*limit(V(DEL,VSS),0,1)}
+
+* Explicit open-drain NMOS
+MOUT OUT GDRV VSS VSS TLC372_OUTFET W=1u L=1u
+
+* Approximate output capacitance and leakage
+COUT OUT VSS 5p
+RLEAK OUT VSS 50G
+
+.MODEL TLC372_OUTFET NMOS
++ (LEVEL=1 VTO=0.88 KP=25.5m LAMBDA=0)
+
+.ENDS TLC372_CHANNEL
+
+
+* Dual-comparator wrapper
+.SUBCKT TLC372CP_CUSTOM OUT1 IN1M IN1P VSS IN2P IN2M OUT2 VDD PARAMS: VOS1=0 VOS2=0
+
+XCH1 IN1P IN1M VDD VSS OUT1 TLC372_CHANNEL PARAMS: VOS={VOS1}
+XCH2 IN2P IN2M VDD VSS OUT2 TLC372_CHANNEL PARAMS: VOS={VOS2}
+
+* Approximate total no-load supply current
+BIDD VDD VSS I={150u*limit(V(VDD,VSS)/5,0,1)}
+
+.ENDS TLC372CP_CUSTOM

@@ -1,0 +1,37 @@
+* Optional application-value driver check
+* Same isolated resistive test as GD-15, with final reported pull-up
+* and collector resistor values. Not the complete final converter.
+* This is a NEW proposed sweep: no historical measured results.
+.include "../../Models/custom/TLC372CP_mod.lib"
+.include "../../Models/external/AO3401A.mod"
+.lib standard.bjt
+.param VIN=3 VC=0.6 RPU=5.6k RDRV=180
+.step param VIN list 3 5
+.step param VC list 0.3 0.5 0.6 0.75
+.temp 27
+VSRC S 0 {VIN}
+.include "../common/pwm_comparator.inc"
+.include "../common/driver_stage.inc"
+
+.tran 0 100u 0 2n
+.options plotwinsize=0
+* Three complete 10 us periods, after startup.
+.meas TRAN DUTY_RATIO AVG V(DUTYFLAG) FROM=60u TO=90u
+.meas TRAN DUTY_PERCENT PARAM 100*DUTY_RATIO
+.meas TRAN RAMP_DUTY AVG V(IDEAL_DUTY) FROM=60u TO=90u
+.meas TRAN RAMP_DUTY_PERCENT PARAM 100*RAMP_DUTY
+.meas TRAN IDEAL_DUTY_PERCENT PARAM 100*(VC-0.2)/(1.2-0.2)
+.meas TRAN DUTY_ERROR_PP PARAM DUTY_PERCENT-IDEAL_DUTY_PERCENT
+.meas TRAN VGS_MIN MIN V(G,S) FROM=60u TO=90u
+.meas TRAN VGS_MAX MAX V(G,S) FROM=60u TO=90u
+.meas TRAN IDRV_AVG AVG I(VSENSE) FROM=60u TO=90u
+.meas TRAN IDRV_PEAK MAX I(VSENSE) FROM=60u TO=90u
+.meas TRAN PDRV_AVG AVG (V(S)*I(VSENSE)) FROM=60u TO=90u
+.meas TRAN I_AUX_AVG AVG (-I(VAUX)) FROM=60u TO=90u
+.meas TRAN OVERLAP_RATIO AVG V(OVERLAP) FROM=60u TO=90u
+.meas TRAN OVERLAP_PERCENT PARAM 100*OVERLAP_RATIO
+* Use consecutive rising crossings after 60 us; failed measures are
+* diagnostic when a pulse is missing or the threshold is not crossed.
+.meas TRAN T_SW TRIG V(D) VAL={VIN/2} TD=60u RISE=1 TARG V(D) VAL={VIN/2} TD=60u RISE=2
+.meas TRAN F_SW PARAM 1/T_SW
+.end

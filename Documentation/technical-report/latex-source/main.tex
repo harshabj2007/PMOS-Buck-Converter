@@ -1,0 +1,46 @@
+% !TeX program = pdflatex
+% Main entry point. Compile from this directory.
+\documentclass[a4paper,11pt,onecolumn]{article}
+\input{preamble/packages}
+\input{preamble/metadata}
+\input{preamble/style}
+\input{preamble/macros}
+
+\begin{document}
+\input{frontmatter/title}
+\input{frontmatter/abstract}
+
+\input{sections/01-introduction}
+\input{sections/02-design-objectives}
+\input{sections/03-system-architecture}
+\input{sections/04-theoretical-analysis}
+\input{sections/05-power-stage-design}
+\input{sections/06-control-and-compensation}
+\input{sections/07-simulation-methodology}
+\input{sections/08-experimental-methodology}
+\input{sections/09-results-and-discussion}
+\input{sections/10-limitations-and-improvements}
+\input{sections/11-conclusion}
+
+% Enable only after adding verified entries and citations; see README.md.
+\ifreportbibliography
+  \bibliographystyle{IEEEtran}
+  \bibliography{references}
+\else
+  \section*{References}
+  \phantomsection
+  \addcontentsline{toc}{section}{References}
+  \stubnote{Add verified sources to \texttt{references.bib}, cite them in the
+  text, and enable the bibliography in \texttt{preamble/metadata.tex}.
+  Numeric IEEE formatting is configured; this framework contains no
+  invented references.}
+\fi
+
+\clearpage
+\appendix
+\input{appendices/a-extended-derivations}
+\input{appendices/b-component-and-model-provenance}
+\input{appendices/c-supplementary-results}
+\input{appendices/d-reproducibility}
+
+\end{document}

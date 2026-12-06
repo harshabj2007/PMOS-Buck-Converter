@@ -1,0 +1,187 @@
+
+\section{Supplementary Results}
+\label{sec:supplementary}
+
+This appendix provides additional simulated
+and experimental waveforms supporting the
+performance characterization presented in
+\cref{sec:results}.
+
+The figures are retained from the documented
+characterization records and do not represent
+new experimental measurements.
+
+
+\subsection{Supplementary PWM Characterization}
+\label{subsec:supplementary-pwm}
+
+The PWM duty-cycle measurements are summarized
+in \cref{tab:practical_pwm}.
+
+Representative oscilloscope captures at the
+minimum and maximum investigated control
+voltages are presented in
+\cref{fig:appendix-pwm-endpoints}.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{figures/measurements/supplementary/pwm-0p5V.PNG}
+
+        \caption{$V_{\mathrm{CTRL}}=
+        \SI{0.5}{\volt}$}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+        {figures/measurements/supplementary/pwm-1p0v.PNG}
+
+        \caption{$V_{\mathrm{CTRL}}=
+        \SI{1}{\volt}$}
+    \end{subfigure}
+
+    \caption{Experimental PWM waveforms at
+    the endpoints of the investigated
+    control-voltage range.}
+
+    \label{fig:appendix-pwm-endpoints}
+\end{figure}
+
+The observed CH1 negative-pulse duty cycle
+increases from $28.08\%$ to $78.96\%$
+between the two operating points.
+
+The interpretation of these measurements
+with respect to PMOS conduction depends
+on the measurement node and signal polarity,
+as discussed in
+\cref{subsec:experimental-pwm}.
+
+
+\subsection{Supplementary Line-Regulation Simulation}
+\label{subsec:supplementary-line}
+
+The simulated output-voltage waveforms
+for the input-voltage sweep are shown in
+\cref{fig:appendix-line-output}.
+
+The load resistance is maintained at
+\SI{22}{\ohm}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/simulation/line-regulation-output.png}
+
+    \caption{Simulated steady-state output-voltage
+    waveforms for the input-voltage sweep from
+    \SI{3}{\volt} to \SI{5}{\volt}
+    at $R_L=\SI{22}{\ohm}$.}
+
+    \label{fig:appendix-line-output}
+\end{figure}
+
+The corresponding control-voltage waveforms
+are shown in \cref{fig:appendix-line-control}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/simulation/line-regulation-control.png}
+
+    \caption{Simulated control-voltage waveforms
+    for the closed-loop line-regulation
+    investigation at $R_L=\SI{22}{\ohm}$.}
+
+    \label{fig:appendix-line-control}
+\end{figure}
+
+These waveforms support the steady-state
+voltage-regulation and duty-cycle adjustment
+results presented in
+\cref{subsec:results-line-regulation}.
+
+The periodic variations in the simulated
+waveforms arise from the switching operation.
+
+They are distinguished from the change
+in average output voltage used to calculate
+the steady-state line-regulation metric.
+
+
+\subsection{Supplementary Output-Ripple Measurements}
+\label{subsec:supplementary-ripple}
+
+The main report presents representative
+experimental ripple-analysis figures at
+an input voltage of \SI{5}{\volt}.
+
+For completeness, the corresponding
+full-record waveform-processing results
+at \SI{3}{\volt} input are included here.
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/measurements/supplementary/ripple-3V-12ohm.png}
+
+    \caption{Experimental output-ripple analysis
+    at $V_{\mathrm{in}}=\SI{3}{\volt}$ and
+    $R_L=\SI{12}{\ohm}$ under continuous
+    conduction conditions.}
+
+    \label{fig:appendix-ripple-3v-ccm}
+\end{figure}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/measurements/supplementary/ripple-3V-120ohm.png}
+
+    \caption{Experimental output-ripple analysis
+    at $V_{\mathrm{in}}=\SI{3}{\volt}$ and
+    $R_L=\SI{120}{\ohm}$ under light-load
+    conditions consistent with discontinuous
+    conduction; probe-role assignment inferred.}
+
+    \label{fig:appendix-ripple-3v-dcm}
+\end{figure}
+
+The waveform-processing method and its
+limitations are described in
+\cref{subsec:experimental-ripple}.
+
+The background-subtracted waveforms
+represent approximate residuals rather
+than independently verified noise-free
+output-voltage measurements.
+
+The corresponding peak-to-peak values
+are reported in
+\cref{tab:combined-ripple-results}.
+
+The displayed 0--20~$\mu$s interval is a visualization subset; the legend and numerical table use the full record. Historical processed figures are preserved separately in the repository.
+
+
+\subsection{Additional Characterization Records}
+
+The original characterization also includes
+oscilloscope captures for intermediate
+PWM control voltages, open-loop operation,
+closed-loop line regulation, closed-loop
+load regulation, and shorted-probe
+background measurements.
+
+These records are supporting evidence
+for the numerical results presented
+in the main report.
+
+Only representative figures are reproduced
+in this document to avoid unnecessary
+duplication of the complete measurement
+archive.

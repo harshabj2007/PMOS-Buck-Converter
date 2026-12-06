@@ -1,0 +1,28 @@
+* AO3401A PM-1C: three PAIRED UMW datasheet operating points
+* CASE 1: |VGS|=2.5 V, |ID|=1 A; 2: 4.5 V, 4 A; 3: 10 V, 4.2 A.
+* UMW electrical table, TA=25 C: maxima 120/65/50 milliohms.
+* Third-party model versus UMW specification: consistency, not certification.
+.include "../../../Models/external/AO3401A.mod"
+.temp 25
+.param CASE=1
+.param VDRV=table(CASE,1,2.5,2,4.5,3,10)
+.param ITEST=table(CASE,1,1,2,4,3,4.2)
+.param RMAX=table(CASE,1,120m,2,65m,3,50m)
+VSRC S 0 12
+VGATE G S {-VDRV}
+* Sweep a fixed scaling axis across cases; 1 V means exactly ITEST.
+VSCALE SCALE 0 1
+BLOAD D 0 I={ITEST*V(SCALE)}
+XQ1 D G S AO3401A
+.step param CASE list 1 2 3
+* Three-point local DC sweep makes each stepped measurement explicit.
+* Stepped OP/PARAM did not produce reliable per-case measurements in 26.0.2.
+.dc VSCALE 0.999 1.001 0.001
+.meas DC VDROP FIND V(S,D) AT=1
+.meas DC TEST_CURRENT FIND I(BLOAD) AT=1
+.meas DC GATE_DRIVE FIND V(S,G) AT=1
+.meas DC RON PARAM VDROP/TEST_CURRENT
+.meas DC LIMIT_OHM PARAM RMAX
+.meas DC MARGIN_OHM PARAM RMAX-RON
+* Positive margin only means this model falls below that tabulated maximum.
+.end

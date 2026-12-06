@@ -1,0 +1,22 @@
+* AO3401A PM-3A: gate charge with a RESISTIVE drain load
+* Source=0, initial drain=-15 V; 3.75 ohms approaches 4 A only when ON.
+* This is not the constant-ID datasheet Qg experiment; no Qgs/Qgd extraction.
+.include "../../../Models/external/AO3401A.mod"
+.temp 27
+VNEG VN 0 -15
+RL D VN 3.75
+* Zero-volt source measures actual current into the model's gate terminal.
+VSENSE G GM 0
+XQ1 D GM 0 AO3401A
+IGATE G 0 PULSE(0 1m 1u 1n 1n 10u 25u)
+RGS G 0 1Meg
+.tran 0 11u 0 2n
+.options plotwinsize=0
+.meas TRAN T_4P5 WHEN V(G)=-4.5 FALL=1
+* Historical rectangular-pulse estimate retained for comparison.
+.meas TRAN QG_APPROX PARAM 1m*(T_4P5-1u)
+* -I(VSENSE) is charge removed from the model gate, excluding RGS current.
+.meas TRAN QG_TERMINAL INTEG (-I(VSENSE)) FROM=1u TO=T_4P5
+.meas TRAN ID_AT_4P5 FIND I(RL) WHEN V(G)=-4.5 FALL=1
+* Plot V(G), V(D), I(RL), and -I(VSENSE).
+.end

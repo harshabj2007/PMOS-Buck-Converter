@@ -1,0 +1,10 @@
+* TS272 dual-amplifier interface
+* AI-assisted wrapper for the ST TS27X macromodel
+* Requires the external TS27X subcircuit
+
+.SUBCKT TS272_DUAL OUT1 IN1M IN1P VSS IN2P IN2M OUT2 VDD
+
+XA IN1M IN1P OUT1 VDD VSS TS27X
+XB IN2M IN2P OUT2 VDD VSS TS27X
+
+.ENDS TS272_DUAL

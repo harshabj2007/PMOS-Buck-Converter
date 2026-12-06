@@ -1,0 +1,6 @@
+input_voltage_V,average_input_current_mA,average_main_input_power_mW,average_output_power_mW,power_stage_efficiency_pct,main_input_minus_output_power_mW,load_resistance_ohm,simulation_duration_ms,measurement_start_ms,measurement_end_ms
+3.0,30.653,91.959,65.495,71.22,26.463,22,20,15,20
+3.5,27.405,95.919,65.496,68.28,30.423,22,20,15,20
+4.0,25.144,100.575,65.497,65.12,35.078,22,20,15,20
+4.5,23.529,105.881,65.497,61.86,40.383,22,20,15,20
+5.0,22.372,111.862,65.498,58.55,46.364,22,20,15,20

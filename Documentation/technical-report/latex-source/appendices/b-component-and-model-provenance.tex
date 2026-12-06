@@ -1,0 +1,262 @@
+
+\section{Component and Model Provenance}
+\label{sec:component-provenance}
+
+This appendix summarizes the provenance of
+component parameters, semiconductor documentation,
+and simulation models used in the investigation.
+
+The distinction between nominal component values,
+measured parameters, analytical estimates, and
+inferred modelling parameters is maintained
+to support reproducibility.
+
+
+\subsection{Hardware Component Inventory}
+
+The principal hardware components and their
+functional roles are documented in:
+
+\begin{itemize}
+
+    \item \cref{tab:buck_power_components}:
+    switching power-stage components.
+
+    \item \cref{tab:gate-driver-components}:
+    PWM and gate-driving components.
+
+    \item \cref{tab:buck_control_components}:
+    voltage-reference and limiting circuitry.
+
+    \item \cref{tab:buck_compensator_components}:
+    practical Type-III compensation network.
+
+\end{itemize}
+
+The semiconductor documentation listed in
+\cref{tab:component-documentation} provides
+technical references for the corresponding
+device types.
+
+
+\begin{table}[htbp]
+    \centering
+    \caption{Semiconductor component documentation.}
+    \label{tab:component-documentation}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}l Y c@{}}
+        \toprule
+        \textbf{Device} &
+        \textbf{Documentation provider} &
+        \textbf{Reference} \\
+        \midrule
+
+        AO3401A &
+        Alpha and Omega Semiconductor &
+        \cite{ao3401a} \\
+
+        TLC372CP &
+        Texas Instruments &
+        \cite{tlc372} \\
+
+        TS272 &
+        STMicroelectronics &
+        \cite{ts272} \\
+
+        1N5819 &
+        Diodes Incorporated &
+        \cite{diode1n5819} \\
+
+        BZX55C5V1 &
+        Vishay Semiconductors &
+        \cite{bzx55} \\
+
+        2N3904 &
+        onsemi &
+        \cite{bjt2n3904} \\
+
+        2N3906 &
+        onsemi &
+        \cite{bjt2n3906} \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+For generic semiconductor part numbers,
+the cited datasheets provide representative
+device documentation.
+
+The exact manufacturers and production batches
+of all physically implemented components
+have not been independently established.
+
+Consequently, the cited datasheets should not
+be interpreted as complete traceability records
+for every physical component.
+
+
+\subsection{Passive-Component Parameter Provenance}
+
+The nominal output-filter values and
+characterized parasitic parameters are
+summarized in
+\cref{tab:passive-component-characterization}.
+
+The principal distinctions are as follows:
+
+\begin{description}
+
+    \item[Nominal component values.]
+    The inductance, individual capacitor values,
+    and resistor denominations are based on
+    the selected component values.
+
+    \item[Measured parameter.]
+    The inductor DC winding resistance of
+    approximately \SI{4.2}{\ohm} is obtained
+    from practical measurement.
+
+    \item[Calculated equivalent values.]
+    The nominal output capacitance and Type-III
+    compensation components are obtained from
+    the corresponding series and parallel
+    combinations.
+
+    \item[Inferred modelling parameter.]
+    The equivalent capacitor-bank ESR of
+    approximately \SI{0.24}{\ohm} is inferred
+    from experimental ripple measurements
+    and estimated inductor-current ripple.
+
+\end{description}
+
+Independent capacitance, inductance,
+frequency-dependent impedance, and component
+tolerance measurements are not comprehensively
+available for the present implementation.
+
+The reported equivalent component values
+therefore represent nominal or inferred
+parameters unless otherwise specified.
+
+
+\subsection{SPICE Model Inventory}
+
+The original simulation configuration employs
+the semiconductor model files summarized in
+\cref{tab:spice-model-inventory}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Documented SPICE model inventory.}
+    \label{tab:spice-model-inventory}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+        \toprule
+
+        \textbf{Device} &
+        \textbf{Model identifier} &
+        \textbf{Classification} \\
+
+        \midrule
+
+        AO3401A &
+        \texttt{AO3401A.mod} &
+        External model file \\
+
+        TLC372CP &
+        \texttt{TLC372CP\_mod.lib} &
+        External model file \\
+
+        TS272 &
+        \texttt{TS272.lib} &
+        External model file \\
+
+        BZX55C5V1 &
+        \texttt{BZX55C5V1.lib} &
+        External model file \\
+
+        1N5819 &
+        LTspice diode library &
+        Simulator library model \\
+
+        2N3904 / 2N3906 &
+        LTspice transistor library &
+        Simulator library models \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The identifiers are retained from the
+documented LTspice configuration.
+
+The external model filenames alone do not
+establish their original providers, model
+revisions, modification histories, or
+redistribution permissions.
+
+In particular, the filename of the TLC372CP
+model does not independently establish
+whether the file was modified or what
+modifications may have been introduced.
+
+% Complete model-specific attribution after
+% inspecting the actual model-file headers,
+% original download locations, and license terms.
+
+
+\subsection{Model Attribution and Redistribution}
+
+The component datasheets cited in this report
+are distinct from the SPICE model definitions
+employed in the simulation.
+
+Public availability of a datasheet or model
+download does not necessarily grant permission
+to redistribute the corresponding file.
+
+External model files should be distributed
+only where their applicable terms permit
+redistribution.
+
+Where redistribution permission cannot be
+established, reproducibility instructions
+should identify the original provider,
+acquisition procedure, and required model
+configuration without distributing the
+unverified third-party file.
+
+Original project source files, measurement
+records, and analysis procedures should be
+distinguished from third-party materials
+in the associated repository.
+
+
+\subsection{Configuration and Revision Tracking}
+
+The archived \SI{22}{\ohm} efficiency sweep used a limiter reference of \SI{0.75000}{\volt}.
+
+The implemented experimental limiter
+reference was subsequently set to
+\SI{1}{\volt}.
+
+The exact limiter setting of each archived
+simulation configuration must be established
+from its corresponding circuit file.
+
+Historical simulation results and results
+obtained from revised configurations should
+not be combined without identifying their
+respective circuit conditions.
+
+This distinction is particularly relevant
+when interpreting the high-load results
+at the minimum input voltage.
+
+The author claims no ownership of downloaded semiconductor models. Original notices and third-party terms remain applicable; the project license does not cover those resources. See the repository model-provenance and external dependency documentation for local acquisition instructions.

@@ -1,0 +1,26 @@
+LTspice 26.0.2 for Windows
+Circuit: <repo>\tests\tlc372cp\02_delay_fall_10mv.cir
+Start Time: Sun Dec  6 13:15:54 2026
+Options:plotwinsize=0
+solver = Normal
+Maximum thread count: 16
+tnom = 27
+temp = 25
+method = trap
+Instance "xu1:xch1:MOUT": Length shorter than recommended for a level 1 MOSFET.
+Instance "xu1:xch1:MOUT": Width narrower than recommended for a level 1 MOSFET.
+Instance "xu1:xch2:MOUT": Length shorter than recommended for a level 1 MOSFET.
+Instance "xu1:xch2:MOUT": Width narrower than recommended for a level 1 MOSFET.
+Direct Newton iteration succeeded in finding operating point.
+Total elapsed time: 0.447 seconds.
+
+Files loaded:
+<repo>\tests\tlc372cp\02_delay_fall_10mv.cir
+<repo>\models\TLC372CP_mod.lib
+
+t_input: V(INP,INM)=0  AT 2.00090000005e-06
+t_output: V(N1)=1.4  AT 2.28363040955e-06
+tphl: T_OUTPUT-T_INPUT=2.82730409503e-07
+response_from_step: T_OUTPUT-2u=2.83630409552e-07
+vout_before: V(N1) =4.99999952316 at 1.9e-06
+vout_after: V(N1) =0.0343416146934 at 5.5e-06

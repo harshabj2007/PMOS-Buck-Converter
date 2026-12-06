@@ -1,0 +1,23 @@
+* TS272: two single-channel TS27X cores as unity-gain buffers
+* Checks DC tracking near 0.5 V at 12 V supply; not stability/bandwidth.
+.include "../../Models/external/ts27x_family.lib"
+.temp 27
+VCC VDD 0 12
+VIN1 IN1 0 0.5
+VIN2 IN2 0 0.5
+* TS27X terminal order: IN- IN+ OUT VDD VSS (not physical DIP-8).
+XU1A OUT1 IN1 OUT1 VDD 0 TS27X
+XU1B OUT2 IN2 OUT2 VDD 0 TS27X
+.param RLOAD=10k
+RL1 OUT1 0 {RLOAD}
+RL2 OUT2 0 10k
+CDEC VDD 0 100n
+CL1 OUT1 0 100p
+* Capacitors are open at DC; their presence does not test AC/transient response.
+.step param RLOAD list 1k 2.2k 5.1k 10k 100k
+.dc VIN1 0.49 0.51 0.01
+.meas DC VOUT_LOAD FIND V(OUT1) AT=0.5
+.meas DC IOUT_LOAD FIND I(RL1) AT=0.5
+.meas DC TRACKING_ERROR PARAM VOUT_LOAD-0.5
+.meas DC VOUT_B FIND V(OUT2) AT=0.5
+.end

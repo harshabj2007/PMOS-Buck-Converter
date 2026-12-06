@@ -1,0 +1,1019 @@
+
+\section{Control, PWM, and Type-III Compensation}
+\label{sec:control}
+
+The feedback-control circuitry regulates the output
+voltage by adjusting the conduction interval of the
+high-side PMOS switching device.
+
+The implemented control system consists of an analog
+Type-III compensator, an active control-voltage limiter,
+a PWM comparator, and a complementary transistor-based
+gate driver.
+
+This section examines the practical implementation of
+these subsystems and develops the corresponding
+small-signal closed-loop model.
+
+
+% ==================================================
+\subsection{PWM Gain and Gate-Driver Implementation}
+\label{subsec:pwm-gain}
+% ==================================================
+
+As established in \cref{eq:commanded-duty-cycle},
+the PWM comparator converts the control voltage into
+a commanded conduction duty cycle.
+
+Within the linear modulation region,
+
+\begin{equation}
+    D_{\mathrm{cmd}}
+    =
+    \frac{
+        V_{\mathrm{CTRL}}-V_{\mathrm{ramp,min}}
+    }{
+        V_{\mathrm{ramp,max}}-V_{\mathrm{ramp,min}}
+    }.
+\end{equation}
+
+Linearizing about a steady-state operating point,
+the small-signal PWM gain is
+
+\begin{equation}
+\begin{aligned}
+    G_{\mathrm{PWM}}
+    &=
+    \frac{\partial D_{\mathrm{cmd}}}
+    {\partial V_{\mathrm{CTRL}}}
+    \\[4pt]
+    &=
+    \frac{1}{
+        V_{\mathrm{ramp,max}}
+        -V_{\mathrm{ramp,min}}
+    }.
+\end{aligned}
+\end{equation}
+
+For the selected sawtooth waveform varying from
+\SI{0.2}{\volt} to \SI{1.2}{\volt},
+
+\begin{equation}
+    \boxed{
+        G_{\mathrm{PWM}}
+        =\SI{1}{\per\volt}
+    }
+    \label{eq:pwm_gain}
+\end{equation}
+
+provided that the control voltage remains within
+the linear modulation region and the limiter
+is inactive.
+
+The actual PMOS conduction interval may differ
+from the commanded interval because of comparator
+propagation delays, transistor switching behaviour,
+and finite MOSFET gate-transition times.
+
+
+\subsubsection{Complementary Gate Driver}
+
+The complementary gate driver consists of a
+2N3904 NPN transistor \cite{bjt2n3904}
+and a 2N3906 PNP transistor \cite{bjt2n3906}.
+
+The open-drain outputs of the TLC372CP
+comparator \cite{tlc372} are individually
+pulled up to the main input supply through
+\SI{5.6}{\kilo\ohm} resistors.
+
+The components associated with the PWM and gate-driving
+subsystems are summarized in
+\cref{tab:gate-driver-components}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{PWM and gate-driver components.}
+    \label{tab:gate-driver-components}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+        \textbf{Component} &
+        \textbf{Value / Model} &
+        \textbf{Function} \\
+        \midrule
+
+        PWM comparator &
+        TLC372CP &
+        PWM signal generation \\
+
+        NPN transistor &
+        2N3904 &
+        Gate pull-down stage \\
+
+        PNP transistor &
+        2N3906 &
+        Gate pull-up stage \\
+
+        Comparator pull-up resistors &
+        $2\times\SI{5.6}{\kilo\ohm}$ &
+        Open-drain output interface \\
+
+        Gate-driver collector resistors &
+        $2\times\SI{180}{\ohm}$ &
+        Limit gate-driving path currents \\
+
+        Gate-to-source resistor &
+        \SI{100}{\kilo\ohm} &
+        Maintains the PMOS OFF state
+        when gate drive is unavailable \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The ideal switching states and corresponding signal
+polarities are established in
+\cref{tab:switching-logic}.
+
+Since the PMOS conducts when its gate voltage is
+sufficiently below its source voltage, the low-state
+duty cycle of the gate waveform provides an
+approximation to the PMOS conduction duty cycle:
+
+\begin{equation}
+    D_{\mathrm{PMOS}}
+    \approx
+    \frac{t_{\mathrm{gate,LOW}}}{T}.
+    \label{eq:pmos_gate_duty}
+\end{equation}
+
+The approximation depends on the measurement
+threshold used to determine the gate-low interval
+and the finite switching-transition times.
+
+The transistor driver provides a gate-voltage swing
+referenced to the main input supply without requiring
+a bootstrap circuit.
+
+
+% ==================================================
+\subsection{Voltage Reference and Duty-Cycle Limitation}
+\label{subsec:limiter-design}
+% ==================================================
+
+The reference and control-voltage limiting circuits
+are implemented using the components summarized in
+\cref{tab:buck_control_components}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Voltage-reference and control-voltage
+    limiting components.}
+    \label{tab:buck_control_components}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+        \textbf{Component} &
+        \textbf{Value / Model} &
+        \textbf{Function} \\
+        \midrule
+
+        Dual operational amplifier &
+        TS272 &
+        Compensation and active limiting \\
+
+        Zener diode &
+        BZX55C5V1 &
+        Primary voltage-reference source \\
+
+        Zener bias resistor &
+        \SI{1.5}{\kilo\ohm} &
+        Establishes Zener bias current \\
+
+        Reference potentiometer &
+        \SI{10}{\kilo\ohm} &
+        Adjustment of the
+        \SI{1.2}{\volt} reference \\
+
+        Limiter potentiometer &
+        \SI{10}{\kilo\ohm} &
+        Adjustment of the limiter reference \\
+
+        Limiter series resistor &
+        \SI{3.3}{\kilo\ohm} &
+        Restricts current supplied
+        to the limiting stage \\
+
+        Limiter diode &
+        1N5819 &
+        Current-sinking path for
+        the active upper-voltage limiter \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+During startup or large disturbances, the error
+amplifier may saturate, producing a large PWM
+control command.
+
+An active upper control-voltage limiter is therefore
+incorporated between the compensator output and the
+PWM comparator.
+
+An idealized representation of the limiter is
+
+\begin{equation}
+    V_{\mathrm{CTRL}}
+    =
+    \min
+    \left(
+        V_{\mathrm{CTRL,raw}},
+        V_{\mathrm{LIMIT}}
+    \right).
+    \label{eq:ideal-limiter}
+\end{equation}
+
+This representation neglects the electrical
+nonidealities and dynamic response of the
+implemented limiting circuit.
+
+The limiter reference of \SI{0.75}{\volt} in the archived
+\SI{22}{\ohm} efficiency sweep corresponds to an ideal maximum
+commanded duty cycle of $55\%$.
+
+The limiter reference in the implemented converter
+was adjusted to \SI{1}{\volt}, corresponding to
+an ideal maximum commanded duty cycle of $80\%$,
+as established in \cref{eq:maximum-duty-cycle}.
+
+The reference network employs a BZX55C5V1
+Zener diode \cite{bzx55}, while the compensation
+and active limiting functions are implemented
+using the TS272 dual operational amplifier
+\cite{ts272}.
+
+
+\subsubsection{Duty-Cycle Headroom}
+
+The practical steady-state conversion relationship
+derived in \cref{eq:practical-duty-cycle} can be
+used to estimate the duty cycle required under
+the nominal maximum-load and minimum-input-voltage
+condition.
+
+For
+
+\begin{align}
+    V_{\mathrm{in}} &= \SI{3}{\volt},\\
+    V_{\mathrm{out}} &= \SI{1.2}{\volt},\\
+    I_L &= \SI{100}{\milli\ampere},\\
+    R_{\mathrm{DCR}} &= \SI{4.2}{\ohm},
+\end{align}
+
+and an illustrative diode forward drop of
+\SI{0.3}{\volt}, neglecting PMOS on-state
+resistance gives
+
+\begin{equation}
+\begin{aligned}
+    D_{\mathrm{required}}
+    &\approx
+    \frac{
+        V_{\mathrm{out}}+V_F+I_LR_{\mathrm{DCR}}
+    }{
+        V_{\mathrm{in}}+V_F
+    }
+    \\[4pt]
+    &=
+    \frac{1.2+0.3+(0.1)(4.2)}
+    {3+0.3}
+    \\[4pt]
+    &\approx 0.582.
+\end{aligned}
+\end{equation}
+
+This approximate calculation demonstrates that
+the preliminary $55\%$ duty-cycle limit could
+restrict voltage regulation under demanding
+operating conditions.
+
+The revised limiter reference provides greater
+duty-cycle headroom for accommodating practical
+power-stage voltage drops.
+
+The calculated duty-cycle limits are ideal
+commanded values rather than independently
+measured maximum PMOS conduction intervals.
+
+The limiter restricts the control command but
+does not provide direct inductor-current sensing
+or overcurrent protection.
+
+
+% ==================================================
+\subsection{Small-Signal Closed-Loop Model}
+\label{subsec:closed-loop-model}
+% ==================================================
+
+For small perturbations about a steady-state
+operating point, the feedback loop can be
+represented by
+
+\begin{equation}
+    \boxed{
+        T(s)
+        =
+        G_c(s)G_{\mathrm{PWM}}G_{vd}(s)
+    }
+    \label{eq:buck_loop_gain}
+\end{equation}
+
+where $G_c(s)$ is the compensator transfer function,
+$G_{\mathrm{PWM}}$ is the small-signal PWM gain,
+and $G_{vd}(s)$ is the control-to-output transfer
+function of the power stage.
+
+Unity output-voltage feedback is assumed.
+
+The model is applicable when the converter operates
+in CCM, the limiter remains inactive, and the
+perturbations are sufficiently small.
+
+For a constant reference voltage, the output
+response to input-voltage disturbances is
+
+\begin{equation}
+    \boxed{
+    \frac{
+        \hat v_{\mathrm{out}}(s)
+    }{
+        \hat v_{\mathrm{in}}(s)
+    }
+    =
+    \frac{G_{vg}(s)}{1+T(s)}
+    }
+    \label{eq:buck_line_disturbance}
+\end{equation}
+
+where $G_{vg}(s)$ is the open-loop input-to-output
+transfer function established in
+\cref{eq:buck-input-to-output}.
+
+The sensitivity function is defined as
+
+\begin{equation}
+    S(s)=\frac{1}{1+T(s)}.
+    \label{eq:loop-sensitivity}
+\end{equation}
+
+Consequently, negative feedback suppresses
+input-voltage disturbances over frequencies
+for which the loop gain provides a sufficiently
+small sensitivity magnitude.
+
+Increasing loop gain without accounting for
+the corresponding phase response may, however,
+compromise closed-loop stability.
+
+
+% ==================================================
+\subsection{Type-III Compensation}
+\label{subsec:type3-compensation}
+% ==================================================
+
+\subsubsection{Mathematical Need for Compensation}
+
+The ideal averaged CCM power-stage model derived
+in \cref{subsec:small-signal-plant} has a
+second-order LC response with natural frequency
+
+\begin{equation}
+    f_0=\frac{1}{2\pi\sqrt{LC}}
+    \approx\SI{591}{\hertz}.
+\end{equation}
+
+At frequencies sufficiently above the LC natural
+frequency, the phase of the ideal control-to-output
+transfer function approaches
+
+\begin{equation}
+    \angle G_{vd}(j\omega)
+    \longrightarrow -180^\circ.
+\end{equation}
+
+An integral controller is desirable for reducing
+steady-state regulation error but introduces
+an additional phase lag of $90^\circ$:
+
+\begin{equation}
+    G_I(s)=\frac{K_I}{s},
+    \qquad
+    \angle G_I(j\omega)=-90^\circ.
+\end{equation}
+
+If the unity-gain crossover occurs well above
+the LC natural frequency, an integrator-only
+control loop may therefore approach
+
+\begin{equation}
+    \angle T(j\omega_c)\approx-270^\circ.
+\end{equation}
+
+Such a phase response is incompatible with a
+satisfactory conventional phase margin and
+may lead to closed-loop instability.
+
+A Type-III compensator addresses this limitation
+by introducing two finite-frequency zeros to
+provide phase lead around the intended crossover
+region. Additional high-frequency poles constrain
+the compensator gain and reduce amplification
+of high-frequency disturbances
+\cite{erickson2020,lee2014type3}.
+
+
+\subsubsection{Compensator Circuit}
+
+The implemented compensation network uses one
+amplifier of the TS272 dual operational amplifier.
+
+The non-inverting input is connected to the
+regulation reference $V_{\mathrm{REF}}$, while
+the inverting input is connected to the
+frequency-dependent input and feedback
+impedances.
+
+The circuit is illustrated in
+\cref{fig:type3_compensator}.
+
+
+\begin{figure}[htbp]
+\centering
+
+\begin{circuitikz}[
+    scale=0.85,
+    transform shape,
+    american
+]
+
+% Operational amplifier
+\node[op amp] (U1) at (9.3,0) {};
+
+% Input network: R9 parallel to series R10-C3
+\draw
+(0.5,1.5) node[left] {$V_{\mathrm{out}}$}
+-- (1.1,1.5)
+to[R,l=$R_9$] (6.6,1.5)
+-- (7.3,1.5)
+|- (U1.-);
+
+\draw
+(1.1,1.5)
+-- (1.1,3.2)
+to[R,l=$R_{10}$] (3.9,3.2)
+to[C,l=$C_3$] (6.6,3.2)
+-- (6.6,1.5);
+
+% Feedback branch 1: C4
+\draw
+(7.3,1.5)
+-- (7.3,4.7)
+to[C,l=$C_4$] (12.0,4.7)
+-- (12.0,0);
+
+% Feedback branch 2: C5 in series with R11
+\draw
+(7.3,4.7)
+-- (7.3,6.2)
+to[C,l=$C_5$] (9.6,6.2)
+to[R,l=$R_{11}$] (12.0,6.2)
+-- (12.0,4.7);
+
+% Reference input
+\draw
+(U1.+)
+-- ++(-1.0,0)
+node[left] {$V_{\mathrm{REF}}$};
+
+% Amplifier output
+\draw
+(U1.out)
+-- (12.0,0)
+node[right] {$V_{\mathrm{CTRL,raw}}$};
+
+% Important junctions
+\fill (1.1,1.5) circle (1.7pt);
+\fill (6.6,1.5) circle (1.7pt);
+\fill (7.3,1.5) circle (1.7pt);
+\fill (7.3,4.7) circle (1.7pt);
+\fill (12.0,4.7) circle (1.7pt);
+\fill (12.0,0) circle (1.7pt);
+
+\node at (9.4,-1.1) {TS272};
+
+\end{circuitikz}
+
+\caption{Implemented Type-III compensation network
+using the TS272 operational amplifier.
+The amplifier supply connections and downstream
+control-voltage limiter are omitted for clarity.}
+\label{fig:type3_compensator}
+
+\end{figure}
+
+
+\subsubsection{Practical Component Implementation}
+
+Due to the availability of standard resistor and
+capacitor denominations, the compensation network
+was constructed using suitable series and parallel
+component combinations.
+
+The nominal equivalent values are summarized in
+\cref{tab:buck_compensator_components}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Practical implementation of the Type-III
+    compensation network.}
+    \label{tab:buck_compensator_components}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\linewidth}{@{}l Y l@{}}
+        \toprule
+        \textbf{Component} &
+        \textbf{Practical combination} &
+        \textbf{Equivalent value} \\
+        \midrule
+
+        $R_9$ &
+        \SI{20}{\kilo\ohm} and
+        \SI{2.2}{\kilo\ohm} (series) &
+        \SI{22.2}{\kilo\ohm} \\
+
+        $R_{10}$ &
+        Single resistor &
+        \SI{330}{\ohm} \\
+
+        $R_{11}$ &
+        \SI{20}{\kilo\ohm} and
+        \SI{3.3}{\kilo\ohm} (series) &
+        \SI{23.3}{\kilo\ohm} \\
+
+        $C_3$ &
+        \SI{22}{\nano\farad} and
+        \SI{100}{\nano\farad} (series) &
+        \SI{18.03}{\nano\farad} \\
+
+        $C_4$ &
+        \SI{330}{\pico\farad} and
+        \SI{100}{\pico\farad} (parallel) &
+        \SI{430}{\pico\farad} \\
+
+        $C_5$ &
+        \SI{10}{\nano\farad},
+        \SI{4.7}{\nano\farad}, and
+        \SI{2.2}{\nano\farad} (parallel) &
+        \SI{16.9}{\nano\farad} \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The equivalent values are calculated from nominal
+component denominations rather than independent
+measurements of each assembled network.
+
+Component tolerances may therefore introduce
+deviations from the calculated compensator
+characteristics.
+
+
+% ==================================================
+\subsection{Compensator Transfer Function}
+\label{subsec:compensator-transfer-function}
+% ==================================================
+
+The following derivation applies the standard
+operational-amplifier Type-III compensation
+framework \cite{lee2014type3} to the implemented
+component configuration.
+
+From \cref{fig:type3_compensator}, the input
+impedance is
+
+\begin{equation}
+    Z_{\mathrm{in}}(s)
+    =
+    R_9\parallel
+    \left(
+        R_{10}+\frac{1}{sC_3}
+    \right).
+\end{equation}
+
+Simplifying,
+
+\begin{equation}
+    Z_{\mathrm{in}}(s)
+    =
+    R_9
+    \frac{
+        1+sR_{10}C_3
+    }{
+        1+s(R_9+R_{10})C_3
+    }.
+    \label{eq:compensator-input-impedance}
+\end{equation}
+
+Similarly, the feedback impedance is
+
+\begin{equation}
+    Z_f(s)
+    =
+    \frac{1}{sC_4}
+    \parallel
+    \left(
+        R_{11}+\frac{1}{sC_5}
+    \right).
+\end{equation}
+
+Rearranging,
+
+\begin{equation}
+    Z_f(s)
+    =
+    \frac{
+        1+sR_{11}C_5
+    }{
+        s(C_4+C_5)
+        \left(
+            1+s\dfrac{R_{11}C_4C_5}{C_4+C_5}
+        \right)
+    }.
+    \label{eq:compensator-feedback-impedance}
+\end{equation}
+
+With the reference voltage held constant for
+small-signal analysis, the ideal operational-amplifier
+model gives
+
+\begin{equation}
+    \hat v_{\mathrm{CTRL,raw}}(s)
+    =
+    -\frac{Z_f(s)}{Z_{\mathrm{in}}(s)}
+    \hat v_{\mathrm{out}}(s).
+\end{equation}
+
+Defining the small-signal regulation error as
+
+\begin{equation}
+    \hat e(s)=-\hat v_{\mathrm{out}}(s),
+\end{equation}
+
+the compensator transfer function becomes
+
+\begin{equation}
+    G_c(s)
+    =
+    \frac{\hat v_{\mathrm{CTRL,raw}}(s)}
+    {\hat e(s)}
+    =
+    \frac{Z_f(s)}{Z_{\mathrm{in}}(s)}.
+\end{equation}
+
+Substituting the impedance expressions,
+
+\begin{equation}
+\boxed{
+G_c(s)=
+\frac{1}{sR_9(C_4+C_5)}
+\frac{
+\left[1+s(R_9+R_{10})C_3\right]
+\left(1+sR_{11}C_5\right)
+}{
+\left(1+sR_{10}C_3\right)
+\left(1+s\dfrac{R_{11}C_4C_5}{C_4+C_5}\right)
+}
+}
+\label{eq:type3_transfer_function}
+\end{equation}
+
+The transfer function contains an integrator,
+two finite-frequency zeros, and two
+finite-frequency poles.
+
+It can also be expressed in the canonical form
+
+\begin{equation}
+    G_c(s)
+    =
+    \frac{K_I}{s}
+    \frac{
+        (1+s/\omega_{z1})
+        (1+s/\omega_{z2})
+    }{
+        (1+s/\omega_{p1})
+        (1+s/\omega_{p2})
+    },
+    \label{eq:type3-canonical-form}
+\end{equation}
+
+where
+
+\begin{equation}
+    K_I
+    =
+    \frac{1}{R_9(C_4+C_5)}
+    \approx
+    \SI{2.599e3}{\per\second}.
+\end{equation}
+
+
+\subsubsection{Pole and Zero Placement}
+
+The two finite-frequency zeros are located at
+
+\begin{align}
+    f_{z1}
+    &=
+    \frac{1}
+    {2\pi(R_9+R_{10})C_3},
+    \\
+    f_{z2}
+    &=
+    \frac{1}
+    {2\pi R_{11}C_5}.
+\end{align}
+
+The two finite-frequency poles are located at
+
+\begin{align}
+    f_{p1}
+    &=
+    \frac{1}
+    {2\pi R_{10}C_3},
+    \\
+    f_{p2}
+    &=
+    \frac{C_4+C_5}
+    {2\pi R_{11}C_4C_5}.
+\end{align}
+
+Using the nominal equivalent component values,
+the resulting break frequencies are summarized
+in \cref{tab:compensator-break-frequencies}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Calculated break frequencies of the
+    implemented compensation network.}
+    \label{tab:compensator-break-frequencies}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{@{}lll@{}}
+        \toprule
+        \textbf{Feature} &
+        \textbf{Symbol} &
+        \textbf{Frequency} \\
+        \midrule
+
+        Integrator pole & --- & \SI{0}{\hertz} \\
+        First zero & $f_{z1}$ & \SI{391.74}{\hertz} \\
+        Second zero & $f_{z2}$ & \SI{404.18}{\hertz} \\
+        First finite pole & $f_{p1}$ &
+        \SI{26.75}{\kilo\hertz} \\
+        Second finite pole & $f_{p2}$ &
+        \SI{16.29}{\kilo\hertz} \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The compensator zeros lie below the nominal
+LC natural frequency, providing phase lead
+through the intended crossover region.
+
+The finite-frequency poles reduce compensator
+gain at higher frequencies, approaching the
+switching-frequency range.
+
+
+% ==================================================
+\subsection{Analytical Loop-Gain Assessment}
+\label{subsec:analytical-loop-gain}
+% ==================================================
+
+Combining the compensator transfer function,
+PWM gain, and ideal averaged CCM power-stage
+model gives
+
+\begin{equation}
+    T(s)
+    =
+    G_c(s)
+    \frac{1}{
+        V_{\mathrm{ramp,max}}
+        -V_{\mathrm{ramp,min}}
+    }
+    \frac{
+        V_{\mathrm{in}}
+    }{
+        LCs^2+\dfrac{L}{R_L}s+1
+    }.
+    \label{eq:complete-ideal-loop-gain}
+\end{equation}
+
+The unity-gain crossover frequency satisfies
+
+\begin{equation}
+    |T(j\omega_c)|=1,
+\end{equation}
+
+and the corresponding phase margin is
+
+\begin{equation}
+    \boxed{
+        \mathrm{PM}
+        =
+        180^\circ+\angle T(j\omega_c)
+    }.
+    \label{eq:phase-margin}
+\end{equation}
+
+The closed-loop characteristic equation is
+
+\begin{equation}
+    1+T(s)=0.
+\end{equation}
+
+Asymptotic stability of the linearized
+closed-loop model requires all its
+closed-loop poles to lie in the open
+left half of the complex $s$-plane.
+
+The loop gain was evaluated numerically using
+the nominal equivalent compensator components,
+the ideal CCM power-stage model, and unity
+output-voltage feedback.
+
+The predicted crossover frequencies and
+corresponding phase margins are summarized
+in \cref{tab:analytical-stability}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Analytical loop-gain predictions using
+    the ideal averaged CCM model.}
+    \label{tab:analytical-stability}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{@{}cccc@{}}
+        \toprule
+        $\Vin$ (V) &
+        $R_L$ ($\Omega$) &
+        $f_c$ (kHz) &
+        PM (deg) \\
+        \midrule
+
+        3 & 12 & 2.852 & 59.4 \\
+        3 & 22 & 2.853 & 58.8 \\
+        3 & 47 & 2.853 & 58.4 \\
+        5 & 12 & 4.450 & 55.8 \\
+        5 & 22 & 4.450 & 55.5 \\
+        5 & 47 & 4.450 & 55.3 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Within the evaluated model, the predicted
+crossover frequencies range from approximately
+\SI{2.85}{\kilo\hertz} to
+\SI{4.45}{\kilo\hertz}, with phase margins
+between approximately $55^\circ$ and $60^\circ$.
+
+These phase margins are consistent with
+conventional design objectives for reasonably
+damped feedback systems.
+
+The \SI{120}{\ohm} load is excluded from this
+assessment because discontinuous conduction
+is predicted at that operating condition.
+
+The analytical model does not incorporate
+inductor winding resistance, capacitor ESR,
+finite operational-amplifier bandwidth,
+comparator propagation delays, or switching
+nonlinearities.
+
+The calculated phase margins therefore
+represent theoretical predictions for the
+idealized linear model rather than verified
+stability margins of the complete switching
+converter.
+
+
+% ==================================================
+\subsection{Stability Assessment and Validation}
+\label{subsec:stability-assessment}
+% ==================================================
+
+Good steady-state voltage regulation alone
+does not establish closed-loop stability or
+satisfactory transient performance.
+
+Frequency-domain and time-domain assessments
+provide complementary information regarding
+the behaviour of the feedback system.
+
+
+\subsubsection{Frequency-Domain Assessment}
+
+The analytical loop-gain model provides an
+initial estimate of crossover frequency and
+phase margin.
+
+A more complete assessment requires a model
+incorporating practical power-stage
+nonidealities, compensator dynamics, and
+the relevant switching-control behaviour.
+
+Simulated return-ratio measurements and
+experimental loop-gain measurements must be
+distinguished from the analytical predictions
+presented in this section.
+
+No independently verified experimental
+phase-margin measurement is available in
+the present characterization.
+
+
+\subsubsection{Time-Domain Assessment}
+
+The principal disturbance tests considered
+for assessing dynamic performance are:
+
+\begin{enumerate}
+
+    \item \textbf{Line transient:}
+    Changing the input voltage while
+    maintaining a constant load resistance.
+
+    \item \textbf{Load transient:}
+    Changing the load resistance while
+    maintaining a constant input voltage.
+
+    \item \textbf{Startup response:}
+    Observing the output-voltage rise,
+    overshoot, and settling behaviour
+    during initial energization.
+
+\end{enumerate}
+
+Relevant transient-response characteristics
+include maximum output-voltage deviation,
+ringing, recovery time, and the presence
+or absence of sustained oscillations.
+
+The settling time is defined as the time
+after which the output remains within a
+specified tolerance band around its final
+steady-state value.
+
+A tolerance band of $\pm\SI{5}{\milli\volt}$
+may be used for consistent comparison of
+the transient responses.
+
+This is an analysis convention rather
+than an original numerical design
+requirement.
+
+Large-signal disturbances may activate
+the control-voltage limiter or change the
+converter conduction mode, violating the
+assumptions of the small-signal CCM model.
+
+Consequently, the dynamic behaviour of
+the complete switching converter must be
+examined separately.
+
+A well-behaved transient response provides
+evidence of satisfactory behaviour under
+the tested conditions but does not
+constitute a direct measurement of phase
+margin or establish stability throughout
+the entire operating envelope.
+
+Available simulation and experimental
+evidence, together with its limitations,
+is discussed in the subsequent
+characterization sections.

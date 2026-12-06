@@ -1,0 +1,6 @@
+input_voltage_V,output_voltage_V,control_voltage_V,positive_switching_node_duty_pct,switching_frequency_kHz,load_resistance_ohm,oscilloscope_capture
+3.0,1.200,0.733,52.44,99.59,22,Vin3.PNG
+3.5,1.200,0.658,45.66,99.94,22,Vin3.5.PNG
+4.0,1.200,0.596,40.37,100.00,22,Vin4.PNG
+4.5,1.200,0.543,36.18,99.87,22,Vin4.5.PNG
+5.0,1.200,0.504,32.85,100.10,22,Vin5.PNG

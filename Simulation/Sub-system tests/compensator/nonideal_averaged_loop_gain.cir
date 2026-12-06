@@ -1,0 +1,45 @@
+* Optional later-design averaged-loop check
+* NEW proposed sensitivity check, not the measured final converter.
+* Actual nominal passive values, fixed approximate Schottky drop,
+* measured inductor DCR, ripple-inferred capacitor ESR.
+* Does NOT include actual PWM timing, driver, limiter, switch Ron,
+* diode dynamics or layout. CCM assumption at these loads.
+.include "../../Models/external/ts27x_family.lib"
+.param VIN_DC=3 RL=12 RDCR=4.2 RESR=0.24 VF=0.3
+.step param VIN_DC list 3 5
+.step param RL list 12 22
+.temp 27
+
+VLINE VIN 0 DC {VIN_DC}
+VSUP VCC12 0 12
+VREF REF 0 1.2
+XERROR FB REF CTRL_RAW VCC12 0 TS27X
+VPROBE SENSE OUT DC 0 AC 1
+
+* Practical Type-III network (same topology as historical sweep).
+R1 SENSE FB 22.2k
+R3 SENSE NZ 330
+C3 NZ FB 18.0328n
+R2 CTRL_RAW NF 23.3k
+C2 NF FB 16.9n
+C1 CTRL_RAW FB 430p
+
+* Ideal PWM law limited to physical duty 0..1, NOT the actual
+* diode-assisted control limiter. Do not reuse the historical 0.45 cap:
+* at 3 V, 12 ohm, D approx (1.2+0.3+0.1*4.2)/(3+0.3)=0.582.
+BDUTY DUTY 0 V=max(0,min((V(CTRL_RAW)-0.2)/1,1))
+* Average switch-node voltage for an asynchronous buck in CCM:
+* ON -> VIN; OFF -> -VF. The ideal source here is not a switching device.
+BAVG SW 0 V=V(DUTY)*(V(VIN)+{VF})-{VF}
+LBUCK SW L_DCR 330u
+RDCR L_DCR OUT {RDCR}
+RESR OUT C_NODE {RESR}
+COUT C_NODE 0 220u
+RLOAD OUT 0 {RL}
+
+.ac dec 300 10 100k
+.meas AC FC WHEN mag(-V(OUT)/V(SENSE))=1 FALL=LAST
+.meas AC LOOP_AT_FC FIND (-V(OUT)/V(SENSE)) AT=FC
+* Examine OP and all crossings; use unwrapped phase for margin.
+* Credibility decreases as frequency approaches switching frequency.
+.end

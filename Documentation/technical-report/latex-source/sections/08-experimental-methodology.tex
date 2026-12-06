@@ -1,0 +1,1014 @@
+
+\section{Experimental Setup and Measurement Methodology}
+\label{sec:experiment}
+
+The PMOS buck DC--DC converter was experimentally
+implemented using discrete semiconductor devices,
+analog control circuitry, and passive components.
+
+The experimental investigation examines the operation
+of the PWM generation circuit, open-loop power stage,
+and complete closed-loop converter under different
+input-voltage and load conditions.
+
+Particular attention is given to the practical effects
+of component nonidealities, measurement limitations,
+and auxiliary power consumption.
+
+The experimental results are subsequently compared
+with the theoretical predictions and LTspice
+simulation results.
+
+
+% ==================================================
+\subsection{Prototype Implementation}
+\label{subsec:prototype-implementation}
+% ==================================================
+
+The experimental prototype follows the functional
+architecture described in \cref{sec:architecture}.
+
+The power stage employs an AO3401A high-side PMOS,
+a 1N5819 Schottky freewheeling diode, a
+\SI{330}{\micro\henry} inductor, and a nominal
+\SI{220}{\micro\farad} output capacitor bank.
+
+The feedback-control circuit incorporates the
+TS272 operational amplifier, TLC372CP comparator,
+voltage-reference network, active control-voltage
+limiter, and complementary BJT gate driver.
+
+The practical component combinations employed
+in the power stage and compensation network
+are described in \cref{sec:power-stage,sec:control}.
+
+The experimental prototype is shown in
+\cref{fig:og_cir}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\linewidth]
+    {figures/photographs/buck-converter-prototype.jpeg}
+
+    \caption{Experimental prototype of the closed-loop
+    PMOS buck DC--DC converter, incorporating the
+    switching power stage, analog control circuitry,
+    and output capacitor bank.}
+
+    \label{fig:og_cir}
+\end{figure}
+
+The main DC supply provides the variable input
+voltage between \SI{3}{\volt} and \SI{5}{\volt}.
+
+A separate auxiliary \SI{12}{\volt} supply
+powers the control and voltage-reference circuitry.
+
+The PWM ramp is generated using an external
+arbitrary function generator (AFG).
+
+The regulation reference is adjusted to a nominal
+value of \SI{1.2}{\volt}, and the control-voltage
+limiter reference is set to \SI{1}{\volt}.
+
+The prototype is characterized using discrete
+resistive loads under the operating conditions
+described in the following subsections.
+
+
+% ==================================================
+\subsection{Instrumentation and Measurement Arrangement}
+\label{subsec:experimental-instrumentation}
+% ==================================================
+
+The experimental characterization employs DC
+power supplies, an arbitrary function generator,
+and a Tektronix digital storage oscilloscope (DSO).
+
+The principal measurement equipment and its
+associated functions are summarized in
+\cref{tab:experimental-instrumentation}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Principal experimental equipment
+    and its associated functions.}
+    \label{tab:experimental-instrumentation}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y Y@{}}
+        \toprule
+
+        \textbf{Equipment} &
+        \textbf{Function} \\
+
+        \midrule
+
+        Main DC power supply &
+        Variable \SIrange{3}{5}{\volt} input
+        and input-current measurement \\
+
+        Auxiliary DC power supply &
+        \SI{12}{\volt} supply for reference
+        and control circuitry \\
+
+        Arbitrary function generator &
+        Generation of the
+        \SI{100}{\kilo\hertz} PWM ramp \\
+
+        Tektronix digital storage oscilloscope &
+        Voltage waveform acquisition,
+        switching-frequency and duty-cycle
+        measurements, and ripple characterization \\
+
+        Resistive loads &
+        Characterization at nominal resistances
+        of 12, 22, 47, and \SI{120}{\ohm} \\
+
+        Python &
+        Processing exported oscilloscope
+        waveform data \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Oscilloscope measurements are used to observe
+the PWM and switching-node waveforms, evaluate
+duty cycle, and investigate output-voltage ripple.
+
+Input-power estimates are obtained using the
+main supply voltage and current readings.
+
+Detailed oscilloscope settings specific to
+the output-ripple measurements are described
+in \cref{subsec:experimental-ripple}.
+
+% Verify exact equipment model numbers,
+% probe bandwidths, and instrument accuracy
+% specifications against the available records.
+
+
+% ==================================================
+\subsection{Experimental Test Matrix}
+\label{subsec:experimental-test-matrix}
+% ==================================================
+
+The experimental characterization is organized
+into six principal investigations, summarized
+in \cref{tab:experimental-test-matrix}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Operating conditions for the
+    experimental characterization.}
+    \label{tab:experimental-test-matrix}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\linewidth}{@{}Y c c@{}}
+        \toprule
+
+        \textbf{Investigation} &
+        $\Vin$ (V) &
+        $\RL$ ($\Omega$) \\
+
+        \midrule
+
+        PWM characterization &
+        --- &
+        --- \\
+
+        Open-loop operation &
+        3, 4, 5 &
+        22 \\
+
+        Closed-loop line regulation &
+        $3:0.5:5$ &
+        22 \\
+
+        Closed-loop load regulation &
+        3, 5 &
+        12, 22, 47, 120 \\
+
+        Output-voltage ripple &
+        3, 5 &
+        12, 120 \\
+
+        Power-stage efficiency &
+        $3:0.5:5$ &
+        22 \\
+
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{3pt}
+
+    \parbox{\linewidth}{\footnotesize
+    The notation $3:0.5:5$ denotes a voltage
+    sweep from \SI{3}{\volt} to \SI{5}{\volt}
+    in increments of \SI{0.5}{\volt}.
+    PWM characterization is performed separately
+    by varying the applied control voltage.}
+\end{table}
+
+The selected operating conditions permit
+investigation of both continuous and
+discontinuous conduction, together with
+steady-state voltage regulation and
+conversion efficiency.
+
+The investigated operating points constitute
+a sampled subset of the converter's intended
+operating envelope.
+
+
+% ==================================================
+\subsection{PWM Comparator Characterization}
+\label{subsec:experimental-pwm}
+% ==================================================
+
+The PWM generation circuit is experimentally
+characterized using a
+\SI{100}{\kilo\hertz} rising sawtooth waveform
+varying between \SI{0.2}{\volt} and
+\SI{1.2}{\volt}.
+
+The applied control voltage is varied from
+\SI{0.5}{\volt} to \SI{1}{\volt}
+in increments of \SI{0.1}{\volt}.
+
+At each operating point, the negative-pulse
+duty cycle on oscilloscope channel CH1 and switching frequency are
+recorded using the digital storage oscilloscope.
+
+The measured negative-pulse duty cycle
+is defined as
+
+\begin{equation}
+    D_{\mathrm{meas}}^{-}
+    =
+    \frac{t_{\mathrm{LOW}}}{T}
+    \times100\%.
+    \label{eq:experimental-negative-duty}
+\end{equation}
+
+The ideal commanded duty cycle is obtained
+from \cref{eq:commanded-duty-cycle}.
+
+Expressed as a percentage within the
+linear modulation region,
+
+\begin{equation}
+    D_{\mathrm{ideal}}
+    =
+    \frac{
+        V_{\mathrm{CTRL}}
+        -V_{\mathrm{ramp,min}}
+    }{
+        V_{\mathrm{ramp,max}}
+        -V_{\mathrm{ramp,min}}
+    }
+    \times100\%.
+\end{equation}
+
+The difference between the measured
+negative-pulse duty cycle and the ideal
+command is evaluated in percentage points:
+
+\begin{equation}
+    \varepsilon_D
+    =
+    D_{\mathrm{meas}}^{-}
+    -
+    D_{\mathrm{ideal}}.
+    \label{eq:experimental-duty-error}
+\end{equation}
+
+The recorded negative-pulse duty cycle
+describes the low-state interval of the
+observed waveform.
+
+Its interpretation as the actual PMOS
+conduction duty cycle depends on the
+measurement node and the corresponding
+signal polarity.
+
+The archived captures do not establish the exact CH1 circuit node.
+
+The measured waveforms and duty-cycle
+comparison are presented in the subsequent
+results section.
+
+
+% ==================================================
+\subsection{Open-Loop Power-Stage Characterization}
+\label{subsec:experimental-open-loop}
+% ==================================================
+
+The PMOS buck converter is initially
+operated in open-loop mode with a fixed
+load resistance of
+
+\begin{equation}
+    R_L=\SI{22}{\ohm}.
+\end{equation}
+
+Measurements are performed at input
+voltages of \SI{3}{\volt},
+\SI{4}{\volt}, and \SI{5}{\volt}.
+
+At each operating point, the PWM control
+voltage is manually adjusted to obtain
+an output voltage close to
+\SI{1.2}{\volt}.
+
+The following quantities are recorded:
+
+\begin{enumerate}
+
+    \item Applied PWM control voltage.
+
+    \item Positive switching-node duty cycle.
+
+    \item Output voltage.
+
+\end{enumerate}
+
+The measured operating points are compared
+with the approximate practical CCM
+conversion relationship developed in
+\cref{eq:practical-duty-cycle}.
+
+Since the PWM control voltage is adjusted
+manually, these measurements characterize
+the power-stage behaviour without automatic
+feedback regulation.
+
+The procedure establishes the duty-cycle
+requirements under different input-voltage
+conditions and provides a basis for
+comparison with the closed-loop configuration.
+
+
+% ==================================================
+\subsection{Closed-Loop Line Regulation}
+\label{subsec:experimental-line-regulation}
+% ==================================================
+
+The line-regulation performance of the
+closed-loop converter is evaluated by
+varying the input voltage from
+\SI{3}{\volt} to \SI{5}{\volt}
+in increments of \SI{0.5}{\volt}.
+
+The load resistance is maintained at
+
+\begin{equation}
+    R_L=\SI{22}{\ohm}.
+\end{equation}
+
+Unlike open-loop operation, the PWM
+control voltage is generated automatically
+by the feedback compensator.
+
+At each operating point, the following
+quantities are recorded:
+
+\begin{enumerate}
+
+    \item Output voltage.
+
+    \item PWM control voltage.
+
+    \item Positive switching-node duty cycle.
+
+    \item Switching frequency.
+
+\end{enumerate}
+
+The steady-state endpoint line-regulation
+metric is evaluated using
+\cref{eq:line-regulation}.
+
+The measured output-voltage variation
+and changes in the PWM duty cycle
+are used to assess the response of
+the closed-loop converter to different
+input-voltage conditions.
+
+Since the input voltage is varied between
+discrete operating points, this procedure
+characterizes steady-state line regulation
+rather than dynamic line-transient behaviour.
+
+
+% ==================================================
+\subsection{Closed-Loop Load Regulation}
+\label{subsec:experimental-load-regulation}
+% ==================================================
+
+The load-regulation performance of the
+closed-loop converter is investigated at
+input voltages of \SI{3}{\volt} and
+\SI{5}{\volt}.
+
+At each input voltage, the load resistance
+is varied among
+
+\begin{equation}
+    R_L\in
+    \{120,47,22,12\}\,\si{\ohm}.
+\end{equation}
+
+These operating points correspond
+approximately to nominal output currents
+ranging from \SI{10}{\milli\ampere}
+to \SI{100}{\milli\ampere}.
+
+The output voltage, PWM control voltage,
+and positive switching-node duty cycle
+are recorded at each operating point.
+
+The output current is estimated using
+the measured output voltage and nominal
+load resistance:
+
+\begin{equation}
+    I_{\mathrm{out}}
+    \approx
+    \frac{V_{\mathrm{out}}}{R_L}.
+    \label{eq:experimental-load-current}
+\end{equation}
+
+The magnitude of the endpoint load-regulation
+metric is defined as
+
+\begin{equation}
+    \mathcal{R}_{\mathrm{load}}
+    =
+    \left|
+        \frac{
+            V_{\mathrm{out,full}}
+            -
+            V_{\mathrm{out,light}}
+        }{
+            I_{\mathrm{out,full}}
+            -
+            I_{\mathrm{out,light}}
+        }
+    \right|.
+    \label{eq:experimental-load-regulation}
+\end{equation}
+
+The light-load and full-load operating
+points correspond to nominal resistances
+of \SI{120}{\ohm} and \SI{12}{\ohm},
+respectively.
+
+The resulting metric is expressed in
+\si{\milli\volt\per\ampere}
+and represents the magnitude of the
+average output-voltage slope between
+the two tested load extremes.
+
+It does not necessarily represent the
+incremental output impedance of the
+converter at every operating point.
+
+
+\subsubsection{Experimental Conduction-Mode Identification}
+
+The switching-node waveforms are additionally
+examined to identify the probable
+conduction mode.
+
+During discontinuous-conduction operation,
+the cessation of freewheeling diode current
+introduces an additional switching interval
+during which the switching-node voltage
+is no longer clamped by the conducting diode.
+
+The resulting waveform characteristics,
+including possible parasitic oscillations,
+provide an indirect indication of
+discontinuous conduction.
+
+The experimental conduction-mode
+classification is therefore based on
+switching-node observations and comparison
+with the theoretical and simulated
+converter behaviour.
+
+Direct experimental inductor-current
+waveforms are not available in the
+present characterization.
+
+Consequently, the observed switching-node
+behaviour supports, but does not independently
+prove, the detailed inductor-current
+waveform predicted by the theoretical model.
+
+
+% ==================================================
+\subsection{Output-Voltage Ripple Measurement}
+\label{subsec:experimental-ripple}
+% ==================================================
+
+The output-voltage ripple of the practical
+buck converter is investigated under both
+continuous and discontinuous conduction
+conditions.
+
+Measurements are performed at input voltages
+of \SI{3}{\volt} and \SI{5}{\volt},
+with load resistances of \SI{12}{\ohm}
+and \SI{120}{\ohm}.
+
+Since the expected ripple amplitude is
+only a few millivolts, particular attention
+is given to the oscilloscope measurement
+arrangement and the influence of background
+noise and switching interference.
+
+
+\subsubsection{Output-Voltage Acquisition}
+
+The oscilloscope probe is connected
+across the output capacitor bank using
+a short ground-spring connection.
+
+The probe attenuation is set to
+$10\times$, and AC coupling is enabled
+to suppress the DC component of the
+approximately \SI{1.2}{\volt} output.
+
+The waveform is acquired using
+64-waveform averaging and a
+switching-synchronous trigger from
+the second oscilloscope channel.
+
+The measurement configuration is summarized
+in \cref{tab:ripple-acquisition-settings}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Oscilloscope configuration for
+    experimental output-ripple measurements.}
+    \label{tab:ripple-acquisition-settings}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y Y@{}}
+        \toprule
+
+        \textbf{Parameter} &
+        \textbf{Configuration} \\
+
+        \midrule
+
+        Measurement location &
+        Across output capacitor bank \\
+
+        Probe attenuation &
+        $10\times$ \\
+
+        Input coupling &
+        AC \\
+
+        Probe grounding &
+        Short ground spring \\
+
+        Acquisition mode &
+        64-waveform averaging \\
+
+        Trigger &
+        Switching-synchronous,
+        second oscilloscope channel \\
+
+        Data export &
+        CSV waveform files \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The short ground connection reduces the
+probe-loop area and helps limit the pickup
+of switching-related electromagnetic
+interference, consistent with established
+oscilloscope probing techniques for
+power-converter measurements
+\cite{tektronix_probing}.
+
+Waveform averaging improves the
+visibility of repetitive switching
+features by suppressing components
+that are not coherent with the
+acquisition trigger.
+
+
+\subsubsection{Background Measurement}
+
+With the converter operating under
+the same conditions, the measurement
+probe is shorted to ground, and a
+separate background waveform is recorded
+using the same oscilloscope settings.
+
+This recording provides an indication
+of the noise and switching-related
+interference present in the measurement
+arrangement.
+
+It is not assumed to reproduce exactly
+the interference present when the probe
+is connected across the output
+capacitor bank.
+
+
+\subsubsection{CSV Waveform Processing}
+
+Both the output-probe waveform and
+the corresponding background waveform
+are exported as CSV files and
+processed using Python.
+
+Let $v_{\mathrm{probe}}(t_i)$ and
+$v_{\mathrm{bg}}(t_i)$ denote the
+recorded output and background samples,
+respectively.
+
+After removing their respective sample
+mean values, an approximate residual
+waveform is formed by point-by-point
+subtraction:
+
+\begin{equation}
+\begin{aligned}
+    v_{\mathrm{res}}(t_i)
+    ={}&
+    \left[
+        v_{\mathrm{probe}}(t_i)
+        -
+        \overline{v}_{\mathrm{probe}}
+    \right]
+    \\
+    &-
+    \left[
+        v_{\mathrm{bg}}(t_i)
+        -
+        \overline{v}_{\mathrm{bg}}
+    \right].
+\end{aligned}
+\label{eq:experimental-ripple-residual}
+\end{equation}
+
+The peak-to-peak magnitude of each
+waveform is calculated as
+
+\begin{equation}
+    \Delta V_{\mathrm{pp}}
+    =
+    \max_i\{v(t_i)\}
+    -
+    \min_i\{v(t_i)\}.
+    \label{eq:experimental-ripple-pp}
+\end{equation}
+
+The following three peak-to-peak
+quantities are retained:
+
+\begin{enumerate}
+
+    \item Direct output-probe measurement.
+
+    \item Shorted-probe background measurement.
+
+    \item Approximate background-subtracted residual.
+
+\end{enumerate}
+
+The residual is calculated from the
+subtracted waveform samples.
+
+It is not obtained by directly
+subtracting the peak-to-peak magnitudes
+of the two acquired waveforms.
+
+The revised analysis uses all 2,000 samples of each acquisition. All four pairs have identical recorded time coordinates. The plotted time interval is 0--20~$\mu$s, while the legend and table report full-record peak-to-peak magnitudes. The light-load probe assignments are inferred from the historical records and remain unverified. Matching grids do not establish switching-phase synchronization.
+
+
+\subsubsection{Interpretation of Background Subtraction}
+
+The acquired output waveform may be
+represented conceptually as
+
+\begin{equation}
+    v_{\mathrm{probe}}(t)
+    =
+    v_{\mathrm{ripple}}(t)+n_1(t),
+\end{equation}
+
+where $n_1(t)$ represents the measurement
+background associated with the connected
+probe.
+
+Similarly, the shorted-probe measurement
+may be represented as
+
+\begin{equation}
+    v_{\mathrm{bg}}(t)=n_2(t).
+\end{equation}
+
+Ignoring the removed constant mean
+components, their difference becomes
+
+\begin{equation}
+    v_{\mathrm{res}}(t)
+    =
+    v_{\mathrm{ripple}}(t)
+    +
+    n_1(t)-n_2(t).
+\end{equation}
+
+Since the output and background waveforms
+are acquired separately, their time
+coordinates do not guarantee identical
+switching-noise amplitudes or phases.
+
+Consequently, the subtracted waveform
+is only an approximate residual,
+not an independently verified noise-free
+output-voltage ripple.
+
+Furthermore, waveform averaging may
+suppress disturbances that are not
+synchronized with the switching trigger.
+
+The measured ripple therefore describes
+the recorded, averaged waveform under
+the stated acquisition conditions rather
+than an unrestricted measurement of
+all instantaneous output disturbances.
+
+Both the directly observed ripple
+and approximate background-subtracted
+result are reported to avoid overstating
+measurement accuracy.
+
+
+% ==================================================
+\subsection{Experimental Efficiency Measurement}
+\label{subsec:experimental-efficiency}
+% ==================================================
+
+The efficiency of the practical
+closed-loop buck converter is evaluated
+by varying the input voltage from
+\SI{3}{\volt} to \SI{5}{\volt}
+in increments of \SI{0.5}{\volt}.
+
+The load resistance is maintained at
+
+\begin{equation}
+    R_L=\SI{22}{\ohm}.
+\end{equation}
+
+The input current is recorded from
+the main DC supply, and the output
+power is calculated using the measured
+output voltage and nominal load resistance.
+
+The main input power is estimated as
+
+\begin{equation}
+    P_{\mathrm{main}}
+    \approx
+    V_{\mathrm{in}}I_{\mathrm{in}}.
+    \label{eq:experimental-input-power}
+\end{equation}
+
+The output power is estimated as
+
+\begin{equation}
+    P_{\mathrm{out}}
+    \approx
+    \frac{V_{\mathrm{out}}^2}{R_L}.
+    \label{eq:experimental-output-power}
+\end{equation}
+
+These expressions assume that the
+supply readings adequately represent
+the steady-state average electrical
+quantities and that the output ripple
+is small relative to its DC component.
+
+For an ideal resistive load, the exact
+average output power is
+
+\begin{equation}
+    P_{\mathrm{out}}
+    =
+    \frac{\langle v_{\mathrm{out}}^2\rangle}{R_L}.
+\end{equation}
+
+The experimental calculation neglects
+the small additional contribution
+associated with the output-voltage
+ripple.
+
+The main-input-referenced power-stage
+efficiency is calculated according to
+\cref{eq:stage-efficiency}:
+
+\begin{equation}
+    \eta_{\mathrm{stage}}
+    =
+    \frac{P_{\mathrm{out}}}
+    {P_{\mathrm{main}}}
+    \times100\%.
+\end{equation}
+
+The auxiliary control circuitry is
+powered from a separate \SI{12}{\volt}
+supply.
+
+The reported auxiliary supply current
+is approximately \SI{8}{\milli\ampere},
+giving an estimated power consumption of
+
+\begin{equation}
+\begin{aligned}
+    P_{\mathrm{aux}}
+    &\approx V_{\mathrm{aux}}I_{\mathrm{aux}}\\
+    &=12(8\times10^{-3})\\
+    &=\SI{96}{\milli\watt}.
+\end{aligned}
+\label{eq:experimental-auxiliary-power}
+\end{equation}
+
+The reported overall prototype efficiency
+is calculated using
+
+\begin{equation}
+    \eta_{\mathrm{overall}}
+    =
+    \frac{P_{\mathrm{out}}}
+    {P_{\mathrm{main}}+P_{\mathrm{aux}}}
+    \times100\%.
+\end{equation}
+
+The reported auxiliary power is
+treated as an approximate value in
+the efficiency calculations.
+
+Power consumption associated with
+external waveform-generation and
+measurement equipment is excluded.
+
+The resulting overall efficiency
+therefore represents the efficiency
+accounting for the two DC supplies,
+rather than the efficiency of a
+fully self-contained converter.
+
+The experimental efficiency values
+are subsequently compared with the
+simulation results using consistent
+power-accounting boundaries.
+
+
+% ==================================================
+\subsection{Measurement Uncertainty and Limitations}
+\label{subsec:experimental-uncertainty}
+% ==================================================
+
+The experimental measurements are
+subject to limitations associated with
+instrument resolution, measurement
+accuracy, component tolerances,
+waveform acquisition settings, and
+switching-related interference.
+
+The principal limitations are discussed
+below.
+
+
+\subsubsection{Voltage and Duty-Cycle Measurements}
+
+Small differences in measured output
+voltage may be comparable to the
+resolution or accuracy of the
+measurement arrangement.
+
+Identical displayed voltage readings
+at different operating points do not
+establish exactly zero output-voltage
+variation.
+
+Similarly, measured switching duty
+cycles depend on the selected
+measurement node, waveform transition
+times, and instrument threshold
+definitions.
+
+
+\subsubsection{Ripple Measurement}
+
+The output-ripple measurements are
+particularly sensitive to oscilloscope
+noise, probe grounding, measurement
+bandwidth, and switching interference.
+
+The background-subtraction procedure
+does not establish an independently
+calibrated noise correction.
+
+The reported direct and residual
+peak-to-peak measurements must
+therefore be interpreted together
+with the acquisition conditions
+and processing limitations described
+previously.
+
+
+\subsubsection{Efficiency Measurement}
+
+The calculated efficiencies depend on
+the accuracy of the main supply voltage
+and current readings, output-voltage
+measurements, and actual load resistance.
+
+The original efficiency calculations
+use the nominal load resistance.
+
+Component tolerances and instrument
+resolution may therefore introduce
+additional uncertainty in the calculated
+output power and efficiency.
+
+The available measurements do not
+separately quantify the individual
+semiconductor, magnetic, gate-drive,
+and other circuit losses.
+
+
+\subsubsection{Repeatability and Quantitative Uncertainty}
+
+A complete quantitative uncertainty
+budget requires instrument accuracy
+specifications, component tolerances,
+and repeated measurements under
+consistent operating conditions.
+
+These data are not comprehensively
+documented in the present experimental
+records.
+
+Consequently, formal confidence
+intervals and numerical uncertainty
+bounds are not assigned to the
+reported experimental quantities.
+
+The numerical precision used in
+reporting the measurements and derived
+estimates should not be interpreted
+as independently established
+measurement accuracy.
+
+The experimental results are therefore
+evaluated in conjunction with the
+theoretical predictions, simulation
+results, and available supporting
+waveforms.
+
+
+% ==================================================
+\subsection{Experimental Data and Reproducibility}
+\label{subsec:experimental-reproducibility}
+% ==================================================
+
+The experimental characterization
+is supported by recorded oscilloscope
+waveforms, processed measurement data,
+and Python-based analysis procedures.
+
+The original measurements and
+derived quantities are retained
+separately to distinguish directly
+recorded observations from calculated
+performance estimates.
+
+The associated experimental data,
+analysis scripts, and available
+supporting documentation form the
+basis for reproducing the reported
+data-processing procedures.
+
+The organization of the supporting
+materials and relevant reproducibility
+instructions are documented in the
+corresponding repository directories
+and report appendix.

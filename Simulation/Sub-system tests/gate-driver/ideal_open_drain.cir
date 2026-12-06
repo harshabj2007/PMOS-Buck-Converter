@@ -1,0 +1,42 @@
+* GD-1 | Isolated complementary BJT gate driver
+* Historical 3 V, 100 kHz ideal open-drain stimulus, 47 ohm load.
+* Purpose: verify polarity, gate levels, repetitive behavior, rail current.
+* Does NOT characterize actual comparator delay or inductive buck switching.
+.include "../../Models/external/AO3401A.mod"
+.lib standard.bjt
+.param VIN=3 RPU=5.1k RDRV=200
+* Optional application-rail sweep: uncomment after reproducing 3 V baseline.
+* .step param VIN list 3 4 5
+.temp 27
+
+VSRC S 0 {VIN}
+* LOG=1 closes both ideal open drains, commanding PMOS OFF.
+* LOG=0 releases both outputs, commanding PMOS ON.
+VLOG LOG 0 PULSE(1 0 2u 10n 10n 4u 10u)
+.model SWOD SW(Ron=10 Roff=1G Vt=0.5 Vh=0)
+SOD1 OUTP 0 LOG 0 SWOD
+SOD2 OUTN 0 LOG 0 SWOD
+.include "../common/driver_stage.inc"
+
+.tran 0 250u 0 2n
+.options plotwinsize=0
+
+* The sampled ON/OFF times occur away from switching edges.
+.meas TRAN VGS_ON_EARLY FIND V(G,S) AT=15.5u
+.meas TRAN VGS_OFF_EARLY FIND V(G,S) AT=19u
+.meas TRAN VGS_ON_LATE FIND V(G,S) AT=215.5u
+.meas TRAN VGS_OFF_LATE FIND V(G,S) AT=219u
+* Each window spans two cycles (not twenty).
+.meas TRAN IAVG_EARLY AVG I(VSENSE) FROM=10u TO=30u
+.meas TRAN IAVG_LATE AVG I(VSENSE) FROM=210u TO=230u
+.meas TRAN VGS_MIN MIN V(G,S) FROM=210u TO=230u
+.meas TRAN VGS_MAX MAX V(G,S) FROM=210u TO=230u
+.meas TRAN DUTY_RATIO AVG V(DUTYFLAG) FROM=210u TO=230u
+.meas TRAN DUTY_PERCENT PARAM 100*DUTY_RATIO
+.meas TRAN OVERLAP_RATIO AVG V(OVERLAP) FROM=210u TO=230u
+.meas TRAN OVERLAP_PERCENT PARAM 100*OVERLAP_RATIO
+.meas TRAN I_RAIL_PEAK MAX I(VSENSE) FROM=210u TO=230u
+* Command-to-drain midpoint delays on the late, complete pulse.
+.meas TRAN TON_COMMAND TRIG V(LOG) VAL=0.5 TD=210u FALL=1 TARG V(D) VAL={VIN/2} TD=210u RISE=1
+.meas TRAN TOFF_COMMAND TRIG V(LOG) VAL=0.5 TD=210u RISE=1 TARG V(D) VAL={VIN/2} TD=210u FALL=1
+.end

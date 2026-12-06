@@ -1,0 +1,537 @@
+
+\section{Limitations and Proposed Improvements}
+\label{sec:limitations}
+
+The developed converter demonstrates effective closed-loop
+DC voltage regulation at the investigated operating
+points. However, the results presented in
+\cref{sec:results} identify several limitations associated
+with the practical component selection, control circuitry,
+measurement methodology, and implementation architecture.
+
+This section consolidates these limitations and identifies
+potential improvements for a subsequent hardware revision.
+
+The proposed modifications are analytical and engineering
+recommendations rather than implemented or experimentally
+validated improvements.
+
+
+% ==================================================
+\subsection{Output-Voltage Ripple}
+\label{subsec:limitation-ripple}
+% ==================================================
+
+The principal unmet electrical specification is the
+maximum peak-to-peak output-voltage ripple of
+\SI{1.2}{\milli\volt}.
+
+Both simulation and experimental characterization
+indicate ripple magnitudes exceeding this target
+at the investigated operating conditions.
+
+The approximate capacitor-bank ESR inferred from
+the experimental ripple measurements is
+\SI{0.24}{\ohm}, substantially exceeding the
+conservative analytical ESR design budget of
+\SI{30.7}{\milli\ohm} established in
+\cref{eq:esr-design-budget}.
+
+Within the assumed CCM ripple model, reducing the
+effective series resistance of the output capacitor
+bank would substantially reduce the resistive
+component of the output-voltage ripple.
+
+For example, retaining the nominal output
+capacitance of \SI{220}{\micro\farad} and assuming
+a peak-to-peak inductor-current ripple of
+\SI{33}{\milli\ampere}, an equivalent ESR of
+\SI{30}{\milli\ohm} gives the conservative estimate
+
+\begin{equation}
+\begin{aligned}
+    \Delta V_{\mathrm{out,pp}}
+    &\lesssim
+    \Delta I_L
+    \left(
+        R_{\mathrm{ESR}}
+        +\frac{1}{8f_sC_{\mathrm{out}}}
+    \right)
+    \\
+    &=
+    33\times10^{-3}
+    \left(
+        30\times10^{-3}
+        +\frac{1}{
+            8(100\times10^3)(220\times10^{-6})
+        }
+    \right)
+    \\
+    &\approx
+    \SI{1.18}{\milli\volt}.
+\end{aligned}
+\end{equation}
+
+This calculation illustrates the importance of
+capacitor ESR in satisfying the ripple specification.
+
+However, the estimate does not include switching
+transients, capacitor equivalent series inductance,
+layout parasitics, or deviations from the assumed
+inductor-current waveform.
+
+A practical improvement would involve selecting
+capacitors with suitable impedance characteristics
+at the switching frequency and its relevant
+harmonics, together with an improved physical
+layout.
+
+The effective capacitance and impedance of the
+assembled capacitor bank should be independently
+characterized before repeating the output-ripple
+measurements.
+
+Any modification of the output filter must also
+be accompanied by a reassessment of the
+closed-loop compensation network.
+
+
+% ==================================================
+For comparison, applying the same first-order sum to the simulated \SI{36.82}{\milli\ampere} ripple gives approximately \SI{1.31}{\milli\volt} at \SI{30}{\milli\ohm} ESR. The illustrative \SI{33}{\milli\ampere} estimate therefore does not establish compliance over the practical operating range.
+
+\subsection{Inductor Winding Resistance}
+\label{subsec:limitation-dcr}
+% ==================================================
+
+The measured winding resistance of
+\SI{4.2}{\ohm} represents a significant source
+of conduction loss in the implemented converter.
+
+As established in \cref{eq:minimum-winding-loss},
+the winding loss at the nominal maximum load
+current is bounded below by
+\SI{42}{\milli\watt}.
+
+The resulting power dissipation is substantial
+relative to the nominal rated output power
+of \SI{120}{\milli\watt}.
+
+For illustration, replacing the existing inductor
+with an otherwise suitable component having a
+winding resistance of \SI{0.5}{\ohm} would reduce
+the DC component of winding loss to
+
+\begin{equation}
+    P_{\mathrm{DCR,DC}}
+    =
+    (0.1)^2(0.5)
+    =
+    \SI{5}{\milli\watt}.
+\end{equation}
+
+The corresponding reduction in the DC winding-loss
+component would be approximately $88.1\%$.
+
+This result does not represent the reduction in
+total converter power loss, since semiconductor,
+switching, magnetic-core, and auxiliary-circuit
+losses remain present.
+
+Selection of a replacement inductor should
+consider its inductance, winding resistance,
+saturation-current rating, core losses,
+frequency-dependent impedance, and physical size.
+
+Following component replacement, the steady-state
+conversion characteristics, inductor-current ripple,
+efficiency, and closed-loop dynamic response should
+be characterized again.
+
+
+% ==================================================
+\subsection{Auxiliary Control-Circuit Consumption}
+\label{subsec:limitation-auxiliary}
+% ==================================================
+
+The implemented control and voltage-reference
+circuitry requires a separate \SI{12}{\volt}
+auxiliary supply.
+
+Its reported power consumption of approximately
+\SI{96}{\milli\watt} is significant relative
+to the output power delivered by the converter.
+
+At the investigated efficiency-test load of
+\SI{22}{\ohm}, the nominal output power is
+approximately \SI{65.45}{\milli\watt}.
+
+Consequently, the overall prototype efficiency
+is substantially lower than the main-input-referenced
+power-stage efficiency.
+
+This distinction is particularly important for
+low-power converter applications, where the
+quiescent consumption of the control circuitry
+can constitute a significant fraction of the
+total input power.
+
+Potential improvements include:
+
+\begin{enumerate}
+
+    \item Selection of low-quiescent-current
+    operational amplifiers and comparators.
+
+    \item Replacement of the resistively biased
+    Zener reference network with a suitable
+    low-power voltage-reference circuit.
+
+    \item Optimization of the comparator output
+    interface and gate-driving circuitry.
+
+    \item Development of control circuitry
+    compatible with the main input supply,
+    where permitted by the electrical
+    requirements of the design.
+
+\end{enumerate}
+
+These modifications must preserve sufficient
+control-voltage range, amplifier bandwidth,
+comparator response, gate-driving capability,
+and closed-loop stability.
+
+The benefit of the revised control circuitry
+should be evaluated through direct measurement
+of its power consumption and the resulting
+overall converter efficiency.
+
+
+% ==================================================
+\subsection{Semiconductor and Switching Losses}
+\label{subsec:limitation-switching-losses}
+% ==================================================
+
+The asynchronous power-stage topology employs
+a Schottky freewheeling diode.
+
+Although this arrangement simplifies the switching
+architecture, the diode forward-voltage drop
+constitutes a significant fraction of the
+nominal \SI{1.2}{\volt} output voltage.
+
+A synchronous buck architecture could potentially
+reduce freewheeling conduction losses by replacing
+the diode conduction interval with controlled
+MOSFET conduction.
+
+Such a modification introduces additional
+requirements associated with complementary
+switching, dead-time control, gate driving,
+and prevention of simultaneous conduction
+of the high-side and low-side devices.
+
+At light loads, the additional gate-driving
+and control-circuit consumption may offset
+some of the conduction-loss reduction.
+
+The suitability of synchronous rectification
+should therefore be assessed using the total
+converter power budget rather than the
+freewheeling-device conduction loss alone.
+
+For the existing asynchronous topology,
+improvements in gate-driving transition times
+and semiconductor selection may also reduce
+switching-related losses.
+
+Their effectiveness should be established
+through detailed device characterization and
+comparative efficiency measurements.
+
+
+% ==================================================
+\subsection{Closed-Loop Stability and Dynamic Response}
+\label{subsec:limitation-stability}
+% ==================================================
+
+The analytical Type-III compensation design
+is based on an ideal averaged CCM power-stage
+model.
+
+Although this model provides an initial
+assessment of crossover frequency and phase
+margin, it does not fully represent the
+practical converter.
+
+The measured inductor winding resistance,
+capacitor ESR, finite operational-amplifier
+bandwidth, comparator delays, and switching
+dynamics modify the frequency response of
+the implemented system.
+
+Furthermore, the CCM model does not directly
+characterize operation in discontinuous
+conduction mode.
+
+A more complete stability investigation
+should incorporate:
+
+\begin{enumerate}
+
+    \item A nonideal averaged power-stage model
+    incorporating the relevant passive-component
+    and semiconductor characteristics.
+
+    \item Frequency-domain loop-gain evaluation
+    at representative input-voltage and
+    load-current conditions.
+
+    \item Appropriate modelling of light-load
+    operation in discontinuous conduction mode.
+
+    \item Quantitative startup, line-transient,
+    and load-transient characterization.
+
+    \item Experimental loop-gain measurement,
+    where suitable instrumentation and
+    measurement arrangements are available.
+
+\end{enumerate}
+
+The compensator should be reassessed whenever
+significant modifications are made to the
+power stage or output filter.
+
+The available steady-state regulation results
+do not independently establish the stability
+margins of the practical converter throughout
+its operating envelope.
+
+
+% ==================================================
+\subsection{Protection and Startup Behaviour}
+\label{subsec:limitation-protection}
+% ==================================================
+
+The implemented control-voltage limiter restricts
+the maximum commanded PWM duty cycle.
+
+However, this circuit does not directly measure
+the inductor current and therefore does not
+provide independent overcurrent protection.
+
+During startup, overload, or abnormal operating
+conditions, limiting the duty-cycle command
+alone may not adequately constrain the
+peak inductor current.
+
+A subsequent revision could incorporate a
+controlled soft-start mechanism, current
+sensing, and suitable overcurrent protection.
+
+These functions should be evaluated through
+controlled startup and overload tests, with
+appropriate attention to semiconductor and
+inductor current ratings.
+
+Their interaction with the voltage-feedback
+loop and control-voltage limiter must also
+be considered.
+
+
+% ==================================================
+\subsection{Physical Implementation and Integration}
+\label{subsec:limitation-implementation}
+% ==================================================
+
+The converter is implemented as a discrete
+experimental prototype with external PWM
+ramp generation and auxiliary power supplies.
+
+Interconnection parasitics and physical
+current-loop geometry may influence switching
+transients, electromagnetic interference,
+and the accuracy of small-amplitude
+output-ripple measurements.
+
+A dedicated PCB implementation would permit
+greater control over the physical circuit
+arrangement.
+
+Relevant layout considerations include:
+
+\begin{enumerate}
+
+    \item Minimization of high-frequency
+    switching-current loop areas.
+
+    \item Placement of input decoupling
+    capacitors close to the switching stage.
+
+    \item Reduction of gate-driving
+    interconnection impedance.
+
+    \item Appropriate routing of the
+    feedback and voltage-reference signals.
+
+    \item Management of common ground
+    impedance between switching and
+    sensitive analog circuitry.
+
+\end{enumerate}
+
+Integration of the PWM ramp-generation circuit
+would additionally eliminate dependence on the
+external arbitrary function generator.
+
+The resulting architecture would permit
+characterization of a more self-contained
+converter with a more comprehensive
+power-accounting boundary.
+
+The effectiveness of layout and integration
+improvements would require comparative
+measurements rather than being assumed
+solely from the proposed changes.
+
+
+% ==================================================
+\subsection{Measurement and Model Validation}
+\label{subsec:limitation-measurement}
+% ==================================================
+
+The experimental output-ripple measurements
+are affected by oscilloscope noise,
+switching-related interference, and
+probe-dependent measurement effects.
+
+The background-subtraction procedure provides
+an approximate residual waveform but does
+not constitute a calibrated noise-removal
+method.
+
+Furthermore, the capacitor ESR employed in
+simulation was inferred from experimental
+ripple measurements.
+
+Agreement between these simulation results
+and the corresponding experimental
+measurements therefore does not independently
+validate the inferred ESR.
+
+Future characterization should include
+independent passive-component impedance
+measurements, documented oscilloscope
+bandwidth settings, and repeated ripple
+measurements under consistent probing
+conditions.
+
+Direct inductor-current measurements would
+also improve the experimental identification
+of conduction-mode transitions and enable
+comparison with the simulated current
+waveforms.
+
+A quantitative measurement-uncertainty
+assessment should incorporate instrument
+accuracy specifications, component
+tolerances, and experimental repeatability.
+
+These improvements would strengthen the
+interpretation of simulation and
+experimental agreement.
+
+
+% ==================================================
+\subsection{Prioritized Follow-up Work}
+\label{subsec:prioritized-improvements}
+% ==================================================
+
+The proposed improvements and corresponding
+verification procedures are summarized in
+\cref{tab:proposed-improvements}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Proposed converter improvements and
+    corresponding validation procedures.}
+    \label{tab:proposed-improvements}
+    \small
+    \renewcommand{\arraystretch}{1.35}
+
+    \begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+        \toprule
+
+        \textbf{Proposed modification} &
+        \textbf{Expected benefit} &
+        \textbf{Verification procedure} \\
+
+        \midrule
+
+        Lower-ESR output capacitor bank &
+        Reduced resistive output ripple &
+        Impedance characterization and
+        output-ripple measurement \\
+
+        Lower-DCR inductor &
+        Reduced winding loss and
+        improved duty-cycle headroom &
+        Current-waveform and
+        efficiency characterization \\
+
+        Low-power control circuitry &
+        Improved overall efficiency &
+        Auxiliary and total input-power
+        measurements \\
+
+        Revised compensation model &
+        Improved characterization of
+        closed-loop dynamics &
+        Loop-gain and disturbance-response
+        evaluation \\
+
+        Improved measurement arrangement &
+        Reduced measurement ambiguity &
+        Repeated waveform acquisition
+        and uncertainty assessment \\
+
+        Soft-start and current protection &
+        Controlled startup and
+        improved fault handling &
+        Startup and controlled
+        overload characterization \\
+
+        Dedicated PCB and integrated PWM &
+        Reduced interconnection parasitics
+        and external dependencies &
+        Switching-waveform, ripple,
+        and efficiency measurements \\
+
+        Synchronous rectification &
+        Potential reduction in
+        freewheeling conduction losses &
+        Comparative total-efficiency
+        measurements \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The immediate engineering priorities are
+reduction of output-filter parasitics,
+reduction of auxiliary power consumption,
+and improved stability and measurement
+validation.
+
+More extensive architectural modifications,
+including synchronous rectification and
+control-circuit integration, can be
+considered after the dominant limitations
+of the existing implementation have been
+characterized.
+
+The proposed improvements establish a
+direction for subsequent development
+without attributing unverified performance
+benefits to the present prototype.

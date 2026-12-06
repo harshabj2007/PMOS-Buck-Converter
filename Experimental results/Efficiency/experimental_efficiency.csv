@@ -1,0 +1,6 @@
+input_voltage_V,input_current_mA,main_input_power_mW,main_input_minus_output_power_mW,power_stage_efficiency_pct,overall_dc_supply_efficiency_pct,load_resistance_ohm,approx_output_power_mW,auxiliary_voltage_V,approx_auxiliary_current_mA,approx_auxiliary_power_mW
+3.0,32,96.0,30.55,68.18,34.09,22,65.45,12,8,96
+3.5,29,101.5,36.05,64.49,33.14,22,65.45,12,8,96
+4.0,27,108.0,42.55,60.61,32.09,22,65.45,12,8,96
+4.5,25,112.5,47.05,58.18,31.39,22,65.45,12,8,96
+5.0,23,115.0,49.55,56.92,31.02,22,65.45,12,8,96

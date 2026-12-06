@@ -1,0 +1,26 @@
+* Optional final-topology reference-only DC check
+* Two 10 k potentiometers driven from a common Zener node.
+* Nominal fractions from earlier final-design reference calibration.
+* No soft-start, buffer, or limiter circuitry is modeled here.
+* This is a NEW reconstruction, not an archived simulation.
+.include "../../Models/external/BZX55C5V1.lib"
+.param RPOT=10k AREF=0.226109 ALIM=0.141318
+.temp 27
+
+VRAIL VCC12 0 12
+RZ VCC12 VZ 1.5k
+XZD 0 VZ BZX5V1
+RREF_U VZ VREF {(1-AREF)*RPOT}
+RREF_L VREF 0 {AREF*RPOT}
+RLIM_U VZ VLIM {(1-ALIM)*RPOT}
+RLIM_L VLIM 0 {ALIM*RPOT}
+
+* A small DC sweep is used so .meas can report at exactly 12 V.
+* This is a reference-supply sensitivity check, not buck line regulation.
+.dc VRAIL 11.5 12.5 0.1
+.meas DC VZ_NOM FIND V(VZ) AT=12
+.meas DC VREF_NOM FIND V(VREF) AT=12
+.meas DC VLIM_NOM FIND V(VLIM) AT=12
+.meas DC IZ_NOM FIND (I(RZ)-I(RREF_U)-I(RLIM_U)) AT=12
+.meas DC I_AUX_NOM FIND (-I(VRAIL)) AT=12
+.end

@@ -1,0 +1,192 @@
+
+\section{Design Objectives and Specifications}
+\label{sec:objectives}
+
+The primary objective of this work is to design, simulate,
+and experimentally implement a closed-loop PMOS-based
+buck DC--DC converter capable of stepping down a variable
+DC input voltage while maintaining a regulated output.
+
+The investigation encompasses the analytical modelling,
+circuit design, simulation, and experimental characterization
+of the converter, with particular emphasis on the effects
+of practical component nonidealities on voltage regulation,
+output-voltage ripple, and power-conversion efficiency.
+
+
+\subsection{Design Specifications}
+\label{subsec:design-specifications}
+
+The converter is designed according to the electrical
+specifications summarized in \cref{tab:requirements}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Design specifications of the buck DC--DC converter.}
+    \label{tab:requirements}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+        \textbf{Parameter} &
+        \textbf{Design target} &
+        \textbf{Verification approach} \\
+        \midrule
+
+        Input voltage, $\Vin$ &
+        \SIrange{3}{5}{\volt} &
+        Input-voltage sweep \\
+
+        Nominal output voltage, $\Vout$ &
+        \SI{1.2}{\volt} &
+        Steady-state voltage regulation \\
+
+        Maximum load current,
+        $I_{\mathrm{out,max}}$ &
+        \SI{100}{\milli\ampere} &
+        Load characterization \\
+
+        Switching frequency, $\fsw$ &
+        \SI{100}{\kilo\hertz} &
+        Switching-waveform measurement \\
+
+        Peak-to-peak output ripple,
+        $\Delta V_{\mathrm{out,pp}}$ &
+        $\leq \SI{1.2}{\milli\volt}$ &
+        Steady-state ripple analysis \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The specified peak-to-peak output-voltage ripple corresponds
+to $0.1\%$ of the nominal output voltage. These specifications
+represent the intended design targets rather than the
+performance ultimately achieved by the converter.
+
+
+\subsection{Scope of Investigation}
+\label{subsec:investigation-scope}
+
+In addition to addressing the electrical design specifications,
+the work aims to:
+
+\begin{enumerate}
+
+    \item Design and verify the PWM generation, high-side PMOS
+    gate-driving circuitry, and buck-converter power stage.
+
+    \item Implement closed-loop voltage regulation using an
+    analog error amplifier and a Type-III compensation network.
+
+    \item Characterize the converter under open-loop and
+    closed-loop operating conditions, including steady-state
+    line and load regulation.
+
+    \item Measure the output-voltage ripple and investigate
+    the effects of practical component nonidealities,
+    particularly inductor winding resistance and capacitor
+    equivalent series resistance.
+
+    \item Evaluate the power-stage and overall prototype
+    efficiencies, considering conduction losses, switching
+    losses, and auxiliary control-circuit power consumption.
+
+    \item Investigate startup behaviour, dynamic response
+    to line and load disturbances, and closed-loop stability.
+
+    \item Compare theoretical predictions, LTspice simulation
+    results, and experimental measurements, and evaluate the
+    performance relative to a previously implemented linear
+    voltage regulator with comparable electrical specifications.
+
+\end{enumerate}
+
+
+\subsection{Operating Envelope}
+\label{subsec:operating-envelope}
+
+At the nominal output voltage, the maximum specified load
+current corresponds to a minimum nominal resistive load of
+
+\begin{equation}
+    R_{\mathrm{L,min}}
+    =
+    \frac{\Vout}{I_{\mathrm{out,max}}}
+    =
+    \frac{1.2}{0.1}
+    =
+    \SI{12}{\ohm}.
+    \label{eq:minimum-load-resistance}
+\end{equation}
+
+Experimental characterization is performed using discrete
+resistive loads of \SI{12}{\ohm}, \SI{22}{\ohm},
+\SI{47}{\ohm}, and \SI{120}{\ohm}, corresponding to nominal
+output currents ranging from approximately
+\SI{10}{\milli\ampere} to \SI{100}{\milli\ampere}.
+
+These operating conditions facilitate the investigation of
+converter behaviour under different loading conditions,
+including continuous and discontinuous conduction.
+
+The experimental operating points constitute a sampled
+subset of the intended design envelope and do not imply
+exhaustive verification of all input-voltage and load-current
+combinations.
+
+
+\subsection{Definitions and System Boundary}
+\label{subsec:system-boundary}
+
+The experimental prototype employs a main DC input supply
+for power conversion and a separate auxiliary
+\SI{12}{\volt} supply for the control and reference circuitry.
+
+To distinguish the performance of the power-conversion stage
+from that of the prototype incorporating its auxiliary
+circuitry, two efficiency definitions are adopted.
+
+The power-stage efficiency, referenced to the main DC input
+supply, is defined as
+
+\begin{equation}
+    \eta_{\mathrm{stage}}
+    =
+    \frac{P_{\mathrm{out}}}{P_{\mathrm{main}}}
+    \times 100\%,
+    \label{eq:stage-efficiency}
+\end{equation}
+
+where $P_{\mathrm{main}}$ is the average electrical power
+drawn from the main DC input supply and $P_{\mathrm{out}}$
+is the average electrical power delivered to the load.
+
+The reported overall prototype efficiency additionally
+accounts for the power drawn from the auxiliary supply:
+
+\begin{equation}
+    \eta_{\mathrm{overall}}
+    =
+    \frac{P_{\mathrm{out}}}
+    {P_{\mathrm{main}}+P_{\mathrm{aux}}}
+    \times 100\%,
+    \label{eq:overall-efficiency}
+\end{equation}
+
+where $P_{\mathrm{aux}}$ denotes the power drawn from the
+auxiliary DC supply.
+
+Power consumption associated with external laboratory
+equipment, including external waveform-generation
+equipment, is not included in these definitions.
+Consequently, the reported efficiencies should not be
+interpreted as the efficiency of a fully self-contained
+converter.
+
+Throughout this report, a distinction is maintained between
+nominal component values, experimentally measured quantities,
+analytically estimated parameters, and parameters inferred
+from experimental observations. This distinction is essential
+when comparing theoretical predictions, numerical simulations,
+and experimental results.

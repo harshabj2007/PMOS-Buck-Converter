@@ -1,0 +1,13 @@
+* AO3401A PM-1: initial conduction and pin-order sanity check
+* D G S interface; positive I(VDRAIN) is delivered drain-current magnitude.
+.include "../../../Models/external/AO3401A.mod"
+.temp 27
+VSRC S 0 3
+VGATE G 0 0
+VDRAIN D 0 2.99
+XQ1 D G S AO3401A
+.op
+.meas OP ID_MAG PARAM I(VDRAIN)
+.meas OP VSD PARAM V(S,D)
+.meas OP RON_EFFECTIVE PARAM VSD/ID_MAG
+.end

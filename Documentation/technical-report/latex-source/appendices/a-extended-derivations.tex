@@ -1,0 +1,234 @@
+
+\section{Extended Derivations}
+\label{sec:extended-derivations}
+
+This appendix presents supplementary analytical
+relationships derived from the converter models
+developed in \cref{sec:theory}.
+
+The derivations assume periodic steady-state
+operation and the corresponding idealized
+inductor-current waveforms.
+
+
+\subsection{Inductor RMS Current in DCM}
+\label{subsec:dcm-rms-current}
+
+In discontinuous conduction mode, the inductor
+current increases from zero to $I_{L,\mathrm{pk}}$
+during the PMOS conduction interval and subsequently
+decreases to zero during diode conduction.
+
+The idealized current waveform is
+
+\begin{equation}
+i_L(t)=
+\begin{cases}
+\dfrac{I_{L,\mathrm{pk}}}{DT}t,
+& 0\leq t<DT,\\[7pt]
+I_{L,\mathrm{pk}}
+\left(1-\dfrac{t-DT}{\delta T}\right),
+& DT\leq t<(D+\delta)T,\\[7pt]
+0,
+& (D+\delta)T\leq t<T.
+\end{cases}
+\end{equation}
+
+The mean-square inductor current is defined as
+
+\begin{equation}
+    I_{L,\mathrm{rms}}^2
+    =
+    \frac{1}{T}
+    \int_0^T i_L^2(t)\,dt.
+\end{equation}
+
+Evaluating the contributions from the two
+nonzero-current intervals gives
+
+\begin{align}
+    I_{L,\mathrm{rms}}^2
+    &=
+    \frac{I_{L,\mathrm{pk}}^2D}{3}
+    +
+    \frac{I_{L,\mathrm{pk}}^2\delta}{3}\\
+    &=
+    \frac{I_{L,\mathrm{pk}}^2}{3}
+    (D+\delta).
+\end{align}
+
+Consequently,
+
+\begin{equation}
+    \boxed{
+    I_{L,\mathrm{rms}}
+    =
+    I_{L,\mathrm{pk}}
+    \sqrt{\frac{D+\delta}{3}}
+    }
+    \label{eq:dcm-inductor-rms}
+\end{equation}
+
+Using the average-current relationship derived
+in \cref{eq:dcm-average-current},
+
+\begin{equation}
+    I_{\mathrm{out}}
+    =
+    \frac{I_{L,\mathrm{pk}}}{2}(D+\delta),
+\end{equation}
+
+the RMS current may alternatively be expressed as
+
+\begin{equation}
+    I_{L,\mathrm{rms}}
+    =
+    \frac{2I_{\mathrm{out}}}
+    {\sqrt{3(D+\delta)}}.
+\end{equation}
+
+The corresponding winding-resistance loss is
+
+\begin{equation}
+    \boxed{
+    P_{\mathrm{DCR,DCM}}
+    \approx
+    \frac{
+        I_{L,\mathrm{pk}}^2(D+\delta)
+    }{3}
+    R_{\mathrm{DCR}}
+    }
+\end{equation}
+
+These expressions neglect deviations from
+piecewise-linear current behaviour caused by
+series resistance and switching parasitics.
+
+
+\subsection{General Capacitor RMS Current}
+\label{subsec:general-capacitor-rms}
+
+Assuming approximately constant load current
+within a switching period,
+
+\begin{equation}
+    i_C(t)=i_L(t)-I_{\mathrm{out}}.
+\end{equation}
+
+The capacitor mean-square current is therefore
+
+\begin{align}
+    I_{C,\mathrm{rms}}^2
+    &=
+    \frac{1}{T}
+    \int_0^T
+    \left(i_L(t)-I_{\mathrm{out}}\right)^2
+    dt\\
+    &=
+    I_{L,\mathrm{rms}}^2
+    -2I_{\mathrm{out}}I_{L,\mathrm{avg}}
+    +I_{\mathrm{out}}^2.
+\end{align}
+
+Since the average capacitor current vanishes
+in periodic steady state,
+
+\begin{equation}
+    I_{L,\mathrm{avg}}=I_{\mathrm{out}}.
+\end{equation}
+
+Hence,
+
+\begin{equation}
+    \boxed{
+    I_{C,\mathrm{rms}}^2
+    =
+    I_{L,\mathrm{rms}}^2-I_{\mathrm{out}}^2
+    }
+    \label{eq:general-capacitor-rms}
+\end{equation}
+
+For the ideal triangular CCM current waveform,
+
+\begin{equation}
+    I_{C,\mathrm{rms}}
+    =
+    \frac{\Delta I_L}{\sqrt{12}}.
+\end{equation}
+
+For the idealized DCM waveform,
+
+\begin{equation}
+    I_{C,\mathrm{rms}}
+    =
+    I_{\mathrm{out}}
+    \sqrt{
+        \frac{4}{3(D+\delta)}-1
+    }.
+\end{equation}
+
+These relationships permit estimation of
+capacitor ESR losses through
+
+\begin{equation}
+    P_{\mathrm{ESR}}
+    =
+    I_{C,\mathrm{rms}}^2R_{\mathrm{ESR}},
+\end{equation}
+
+when the capacitor ESR is represented by a
+constant lumped resistance.
+
+
+\subsection{Consistency at the CCM--DCM Boundary}
+\label{subsec:boundary-consistency}
+
+For an ideal buck converter, the dimensionless
+conduction parameter is
+
+\begin{equation}
+    K=\frac{2Lf_s}{R_L}.
+\end{equation}
+
+At the boundary between CCM and DCM,
+
+\begin{equation}
+    D+\delta=1.
+\end{equation}
+
+With an ideal diode, volt-second balance gives
+
+\begin{equation}
+    M=\frac{V_{\mathrm{out}}}{V_{\mathrm{in}}}=D.
+\end{equation}
+
+Substituting this relationship into the DCM
+conversion equation derived in
+\cref{eq:dcm-conversion-ratio},
+
+\begin{equation}
+    KM^2=D^2(1-M),
+\end{equation}
+
+gives, for nonzero duty cycle,
+
+\begin{equation}
+    \boxed{K_{\mathrm{crit}}=1-D}.
+\end{equation}
+
+The corresponding ideal critical load
+resistance is
+
+\begin{equation}
+    R_{\mathrm{L,crit}}
+    =
+    \frac{2Lf_s}{1-D}.
+\end{equation}
+
+Thus, the ideal CCM and DCM conversion
+relationships are consistent at the
+boundary-conduction operating point.
+
+The practical boundary is modified by
+semiconductor voltage drops, winding resistance,
+and other circuit nonidealities.

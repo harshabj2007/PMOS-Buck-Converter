@@ -1,0 +1,17 @@
+* Optional AC-5S line-disturbance check
+* NEW test: retain original compensation and ideal averaged power stage.
+* Unlike loop-gain injection, excite the input supply and keep feedback closed.
+.include "../../Models/external/ts27x_family.lib"
+.param K=2.8 VIN_DC=3 LINE_AC=1 LOOP_AC=0
+.step param K list 2 2.4 2.8
+.step param VIN_DC list 3 5
+.temp 27
+.include "historical_averaged_plant.inc"
+
+.ac dec 100 10 100k
+* Plot dB(V(OUT)/V(VIN)); linear amplitude is V/V.
+* Frequency points below the nominal 100 kHz switching frequency.
+.meas AC HLINE_100HZ FIND mag(V(OUT)/V(VIN)) AT=100
+.meas AC HLINE_1KHZ FIND mag(V(OUT)/V(VIN)) AT=1k
+.meas AC HLINE_10KHZ FIND mag(V(OUT)/V(VIN)) AT=10k
+.end

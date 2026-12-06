@@ -1,0 +1,743 @@
+
+\section{Simulation Methodology}
+\label{sec:simulation}
+
+The complete closed-loop PMOS buck converter
+was simulated using LTspice 26.0.2
+\cite{ltspice}.
+
+The simulation investigation examines the steady-state
+voltage regulation, conduction-mode behaviour,
+output-voltage ripple, and power-stage efficiency
+of the converter under different input-voltage
+and load conditions.
+
+Device-specific semiconductor models and practical
+output-filter nonidealities are incorporated to
+represent the electrical behaviour of the implemented
+converter more closely than an ideal switching model.
+
+The simulation results are presented and compared
+with experimental observations in the subsequent
+characterization sections.
+
+
+% ==================================================
+\subsection{Simulation Setup and Circuit Configuration}
+\label{subsec:simulation-setup}
+% ==================================================
+
+The complete switching-converter model includes
+the high-side PMOS switching stage, Schottky
+freewheeling diode, LC output filter,
+complementary transistor-based gate driver,
+PWM comparator, voltage-reference network,
+Type-III compensator, and control-voltage limiter.
+
+The corresponding LTspice schematic is presented
+in \cref{fig:cir_sch}.
+
+The PWM comparator is driven by a nominal
+\SI{100}{\kilo\hertz} sawtooth waveform varying
+between \SI{0.2}{\volt} and \SI{1.2}{\volt}.
+
+The reference and control circuits employ an
+auxiliary \SI{12}{\volt} supply, while the main
+power stage operates over an input-voltage range
+of \SIrange{3}{5}{\volt}.
+
+Transient analysis is used to examine the
+switching-converter behaviour at the selected
+operating points.
+
+The simulation duration and observation window
+are selected separately for each characterization
+procedure.
+
+The reported simulation results correspond to
+the documented simulation configurations.
+Any subsequent circuit revisions must be
+distinguished from these configurations when
+interpreting or reproducing the results.
+
+
+% ==================================================
+\subsection{Semiconductor Device Models}
+\label{subsec:semiconductor-models}
+% ==================================================
+
+Device-specific SPICE models are incorporated
+to represent the electrical characteristics
+of the semiconductor components.
+
+The principal simulation models identified
+in the original simulation configuration
+are summarized in \cref{tab:buck_sim_models}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Semiconductor models employed in LTspice.}
+    \label{tab:buck_sim_models}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+
+        \textbf{Component} &
+        \textbf{Device} &
+        \textbf{Model / Library} \\
+
+        \midrule
+
+        High-side PMOS &
+        AO3401A &
+        \texttt{AO3401A.mod} \\
+
+        PWM comparator &
+        TLC372CP &
+        \texttt{TLC372CP\_mod.lib} \\
+
+        Dual operational amplifier &
+        TS272 &
+        \texttt{TS272.lib} \\
+
+        Zener reference &
+        BZX55C5V1 &
+        \texttt{BZX55C5V1.lib} \\
+
+        Schottky diode &
+        1N5819 &
+        LTspice diode library \\
+
+        Gate-driver BJTs &
+        2N3904 / 2N3906 &
+        LTspice transistor library \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The inclusion of device-specific models permits
+the simulation to account for semiconductor
+nonidealities to the extent represented by
+the corresponding model definitions.
+
+The accuracy of a simulated device response
+is dependent on the validity of its model
+over the relevant operating conditions.
+
+The use of a device-specific SPICE model does
+not, by itself, establish agreement with all
+characteristics of the physical component.
+
+Model provenance, attribution, and relevant
+modifications are documented separately in
+the supporting repository and component-model
+appendix.
+
+The external dependencies and their attribution are listed in Appendix~B and the repository model-provenance documentation. Third-party model redistribution is not assumed.
+
+
+% ==================================================
+\subsection{Modelling of Passive Component Nonidealities}
+\label{subsec:simulation-passive-modelling}
+% ==================================================
+
+To account for the nonideal behaviour of the
+practical output filter, the measured inductor
+winding resistance and the inferred capacitor-bank
+equivalent series resistance are incorporated
+into the simulation.
+
+The \SI{330}{\micro\henry} inductor is assigned
+a series winding resistance of \SI{4.2}{\ohm},
+obtained from practical measurement.
+
+This resistance contributes to conduction losses,
+modifies the inductor-current dynamics, and
+increases the duty cycle required to maintain
+the regulated output voltage.
+
+The output capacitor bank, consisting of ten
+parallel \SI{22}{\micro\farad} capacitors,
+is represented by an equivalent capacitance of
+\SI{220}{\micro\farad} with a lumped series
+resistance.
+
+An approximate equivalent ESR of
+\SI{0.24}{\ohm} is employed.
+
+As discussed in
+\cref{subsec:passive-characterization},
+this value was inferred from experimental
+output-ripple measurements at input voltages
+of \SI{3}{\volt} and \SI{5}{\volt}, with a
+load resistance of \SI{12}{\ohm}.
+
+The ESR is therefore treated as a
+ripple-inferred modelling parameter rather
+than an independently measured component
+characteristic.
+
+The simulation parameters and their respective
+bases are summarized in
+\cref{tab:buck_sim_passive}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Output-filter parameters used in simulation.}
+    \label{tab:buck_sim_passive}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+
+        \textbf{Parameter} &
+        \textbf{Value} &
+        \textbf{Basis} \\
+
+        \midrule
+
+        Inductance, $L$ &
+        \SI{330}{\micro\henry} &
+        Nominal component value \\
+
+        Inductor DCR &
+        \SI{4.2}{\ohm} &
+        Experimental measurement \\
+
+        Output capacitance, $C_{\mathrm{out}}$ &
+        \SI{220}{\micro\farad} &
+        Nominal equivalent value \\
+
+        Equivalent capacitor ESR &
+        \SI{0.24}{\ohm} &
+        Ripple-based inference \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Since experimental ripple measurements contribute
+to the estimation of the capacitor ESR,
+comparisons against those same measurements
+must be interpreted as an assessment of the
+calibrated model rather than independent
+validation of the inferred ESR.
+
+
+% ==================================================
+\subsection{Simulation Test Matrix}
+\label{subsec:simulation-test-matrix}
+% ==================================================
+
+The simulation investigation is organized into
+four principal steady-state characterization
+procedures:
+
+\begin{enumerate}
+
+    \item Closed-loop line regulation.
+
+    \item Closed-loop load regulation and
+    conduction-mode characterization.
+
+    \item Output-voltage ripple analysis.
+
+    \item Power-stage efficiency analysis.
+
+\end{enumerate}
+
+The operating conditions, transient simulation
+durations, and observation windows are summarized
+in \cref{tab:simulation-test-matrix}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Operating conditions and observation
+    windows for the reported steady-state simulations.}
+    \label{tab:simulation-test-matrix}
+    \small
+    \renewcommand{\arraystretch}{1.35}
+
+    \begin{tabularx}{\linewidth}{@{}Y c c c c@{}}
+        \toprule
+
+        \textbf{Analysis} &
+        $\Vin$ &
+        $\RL$ &
+        \textbf{Duration} &
+        \textbf{Window} \\
+
+        &
+        (V) &
+        ($\Omega$) &
+        (ms) &
+        (ms) \\
+
+        \midrule
+
+        Line regulation &
+        $3:0.5:5$ &
+        22 &
+        50 &
+        40--50 \\
+
+        Load regulation &
+        3, 5 &
+        12, 22, 47, 120 &
+        20 &
+        15--20 \\
+
+        Output ripple &
+        3, 5 &
+        12, 120 &
+        20 &
+        19--20 \\
+
+        Stage efficiency &
+        $3:0.5:5$ &
+        22 &
+        20 &
+        15--20 \\
+
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{3pt}
+
+    \parbox{\linewidth}{\footnotesize
+    The notation $3:0.5:5$ denotes an input-voltage
+    sweep from \SI{3}{\volt} to \SI{5}{\volt}
+    in increments of \SI{0.5}{\volt}.}
+\end{table}
+
+The selected observation windows exclude the
+initial portion of each transient simulation
+and contain multiple switching periods.
+
+At a switching frequency of
+\SI{100}{\kilo\hertz}, observation windows of
+\SI{10}{\milli\second},
+\SI{5}{\milli\second}, and
+\SI{1}{\milli\second}
+correspond nominally to 1000, 500, and 100
+switching periods, respectively.
+
+Averaging over multiple switching periods
+reduces the influence of periodic switching
+ripple on the extracted mean quantities.
+
+However, the selection of a final observation
+window does not by itself guarantee that the
+converter has reached periodic steady state.
+The waveform behaviour within the observation
+window must also be considered.
+
+
+% ==================================================
+\subsection{Extraction of Simulation Quantities}
+\label{subsec:simulation-data-extraction}
+% ==================================================
+
+For a waveform $x(t)$ evaluated over the
+observation interval $[t_1,t_2]$, its
+time-averaged value is defined as
+
+\begin{equation}
+    \langle x\rangle_{[t_1,t_2]}
+    =
+    \frac{1}{t_2-t_1}
+    \int_{t_1}^{t_2}x(t)\,dt.
+    \label{eq:simulation-time-average}
+\end{equation}
+
+This definition is used for the extraction
+of average voltages, currents, and powers.
+
+
+\subsubsection{Closed-Loop Line Regulation}
+
+The line-regulation performance is evaluated
+by varying the input voltage from
+\SI{3}{\volt} to \SI{5}{\volt}
+in increments of \SI{0.5}{\volt}, while
+maintaining a constant load resistance of
+\SI{22}{\ohm}.
+
+A transient simulation of
+\SI{50}{\milli\second} is performed at
+each input-voltage condition.
+
+The average output voltage, average PWM
+control voltage, and switching-node duty cycle
+are evaluated over the interval from
+\SI{40}{\milli\second} to
+\SI{50}{\milli\second}.
+
+The endpoint line-regulation metric is
+defined as
+
+\begin{equation}
+    \mathcal{R}_{\mathrm{line}}
+    =
+    \frac{
+        V_{\mathrm{out,avg}}(V_{\mathrm{in,max}})
+        -
+        V_{\mathrm{out,avg}}(V_{\mathrm{in,min}})
+    }{
+        V_{\mathrm{in,max}}-V_{\mathrm{in,min}}
+    }.
+    \label{eq:line-regulation}
+\end{equation}
+
+The result is expressed in
+\si{\milli\volt\per\volt}.
+
+This metric characterizes the change in
+steady-state average output voltage with
+input voltage at a fixed load.
+
+It is distinct from the maximum transient
+output-voltage deviation produced by an
+abrupt input-voltage disturbance.
+
+
+\subsubsection{Closed-Loop Load Regulation}
+
+The load-regulation performance is evaluated
+at input voltages of \SI{3}{\volt} and
+\SI{5}{\volt} using load resistances of
+\SI{120}{\ohm}, \SI{47}{\ohm},
+\SI{22}{\ohm}, and \SI{12}{\ohm}.
+
+These operating points correspond approximately
+to nominal load currents ranging from
+\SI{10}{\milli\ampere} to
+\SI{100}{\milli\ampere}.
+
+Transient simulations are performed for
+\SI{20}{\milli\second}, with steady-state
+quantities extracted over the interval
+from \SI{15}{\milli\second} to
+\SI{20}{\milli\second}.
+
+The quantities examined include:
+
+\begin{enumerate}
+
+    \item Average output voltage.
+
+    \item Average output current.
+
+    \item Average PWM control voltage.
+
+    \item Switching-node duty cycle.
+
+    \item Inductor-current waveform.
+
+    \item Switching-node voltage waveform.
+
+\end{enumerate}
+
+The inductor-current and switching-node
+waveforms are additionally examined to
+identify the operating conduction mode.
+
+Continuous conduction is associated with
+an inductor current that remains positive
+throughout the switching period.
+
+Discontinuous conduction is identified by
+the presence of a finite interval during
+which the inductor current remains
+approximately zero.
+
+Small current excursions arising from
+parasitic or device-model behaviour are
+distinguished from sustained inductor
+current conduction.
+
+The load sweep characterizes steady-state
+regulation at discrete load conditions.
+It is not equivalent to a dynamic
+load-transient test.
+
+
+\subsubsection{Switching Duty-Cycle Extraction}
+
+The ideal commanded duty cycle is related
+to the PWM control voltage through
+\cref{eq:commanded-duty-cycle}.
+
+However, the duty cycle reported in the
+line- and load-regulation simulations is
+obtained directly from the positive
+switching-node waveform.
+
+Conceptually, this measurement is expressed as
+
+\begin{equation}
+    D_{\mathrm{SW}}
+    =
+    \frac{t_{\mathrm{SW,high}}}{T},
+    \label{eq:simulation-switching-duty}
+\end{equation}
+
+where $t_{\mathrm{SW,high}}$ denotes the
+duration for which the switching node is
+identified as being in its high state.
+
+The switching-node duty cycle provides
+an indication of the effective switching
+behaviour rather than solely the ideal
+static PWM command.
+
+Its interpretation depends on the
+measurement threshold, finite switching
+transitions, and any parasitic oscillations
+present in the switching-node waveform.
+
+The archived efficiency configuration uses the indicator $V_{\mathrm{SW}}>V_{\mathrm{in}}/2$.
+
+
+\subsubsection{Output-Voltage Ripple}
+
+The steady-state output-voltage ripple is
+evaluated at input voltages of
+\SI{3}{\volt} and \SI{5}{\volt},
+with load resistances of \SI{12}{\ohm}
+and \SI{120}{\ohm}.
+
+The selected operating points permit
+comparison between the expected CCM
+and DCM conditions.
+
+Transient simulations are performed for
+\SI{20}{\milli\second}, and the ripple
+is evaluated over the final
+\SI{1}{\milli\second}.
+
+The peak-to-peak output-voltage ripple
+within the observation interval is
+defined as
+
+\begin{equation}
+    \Delta V_{\mathrm{out,pp}}
+    =
+    V_{\mathrm{out,max}}
+    -
+    V_{\mathrm{out,min}}.
+    \label{eq:simulation-ripple-pp}
+\end{equation}
+
+The corresponding percentage ripple is
+
+\begin{equation}
+    r_{\mathrm{out}}
+    =
+    \frac{
+        \Delta V_{\mathrm{out,pp}}
+    }{
+        V_{\mathrm{out,avg}}
+    }
+    \times100\%.
+    \label{eq:simulation-percentage-ripple}
+\end{equation}
+
+The extracted ripple magnitude is compared
+with the specified maximum peak-to-peak
+output ripple of \SI{1.2}{\milli\volt}.
+
+The simulated peak-to-peak ripple is
+dependent on the component models,
+simulation timestep, waveform storage,
+and the transient features represented
+in the simulated circuit.
+
+Consequently, the numerical resolution
+of the simulation must be sufficient
+to capture the relevant waveform extrema.
+
+Unlike the experimental ripple measurements,
+the simulated ripple does not include
+oscilloscope background noise or probe
+pickup unless these effects are explicitly
+modelled.
+
+
+\subsubsection{Power-Stage Efficiency}
+
+Power-stage efficiency is evaluated at
+input voltages ranging from
+\SI{3}{\volt} to \SI{5}{\volt}
+in increments of \SI{0.5}{\volt},
+with the load resistance maintained at
+\SI{22}{\ohm}.
+
+Transient simulations are performed
+for \SI{20}{\milli\second}.
+
+The average input and output powers are
+evaluated over the interval from
+\SI{15}{\milli\second} to
+\SI{20}{\milli\second}.
+
+Using the time-average definition in
+\cref{eq:simulation-time-average},
+the average power delivered by the main
+input supply is
+
+\begin{equation}
+    P_{\mathrm{main}}
+    =
+    \left\langle
+        -v_{\mathrm{in}}(t)i_{\mathrm{Vin}}(t)
+    \right\rangle.
+    \label{eq:simulation-input-power}
+\end{equation}
+
+Here, $i_{\mathrm{Vin}}$ follows the
+LTspice current convention for the
+input voltage source.
+
+The negative sign accounts for the
+direction of power delivered by the
+source to the converter.
+
+The average power delivered to the
+load is
+
+\begin{equation}
+    P_{\mathrm{out}}
+    =
+    \left\langle
+        v_{\mathrm{out}}(t)i_{\mathrm{load}}(t)
+    \right\rangle.
+    \label{eq:simulation-output-power}
+\end{equation}
+
+The corresponding power-stage efficiency
+is evaluated using the definition established
+in \cref{eq:stage-efficiency}:
+
+\begin{equation}
+    \eta_{\mathrm{stage}}
+    =
+    \frac{P_{\mathrm{out}}}
+    {P_{\mathrm{main}}}
+    \times100\%.
+\end{equation}
+
+The main-input-referenced power difference
+is calculated as
+
+\begin{equation}
+    P_{\mathrm{loss,stage}}
+    =
+    P_{\mathrm{main}}-P_{\mathrm{out}}.
+    \label{eq:simulation-stage-loss}
+\end{equation}
+
+This quantity includes the power difference
+associated with the main input supply and
+regulated load.
+
+Power drawn independently from the
+auxiliary \SI{12}{\volt} supply and
+external ramp-generation circuitry is
+excluded.
+
+Accordingly, the reported simulation
+efficiency is a main-input-referenced
+power-stage efficiency rather than the
+overall efficiency of a self-contained
+converter.
+
+
+% ==================================================
+\subsection{Dynamic Response and Stability Assessment}
+\label{subsec:simulation-dynamic-assessment}
+% ==================================================
+
+The analytical loop-gain model developed in
+\cref{sec:control} provides an initial
+assessment of the frequency-domain
+characteristics of the idealized
+closed-loop system.
+
+The complete switching-converter model
+provides a separate means of investigating
+large-signal dynamic behaviour.
+
+The principal time-domain tests considered
+for dynamic characterization are startup,
+input-voltage disturbances, and
+load-current disturbances.
+
+Relevant quantities include the maximum
+output-voltage deviation, ringing,
+settling time, and the presence or
+absence of sustained oscillations.
+
+Unlike the linearized CCM model, the
+complete switching model can represent
+changes in conduction mode and activation
+of the control-voltage limiter to the
+extent permitted by its circuit and
+component models.
+
+The analytical stability predictions,
+steady-state switching simulations,
+and available transient-response
+observations are therefore treated
+as complementary forms of evidence.
+
+Steady-state voltage regulation and
+well-behaved responses under individual
+test conditions do not constitute
+independent verification of closed-loop
+phase margin throughout the entire
+operating envelope.
+
+The historical line-step fixture is a separate development configuration with a behavioural command clip and reference ramp, as described in \cref{subsec:results-stability}.
+
+
+% ==================================================
+\subsection{Simulation Limitations and Reproducibility}
+\label{subsec:simulation-limitations}
+% ==================================================
+
+The simulation results are subject to
+limitations associated with semiconductor
+model accuracy, passive-component
+approximations, numerical solver settings,
+and the circuit configuration employed.
+
+In particular, the capacitor ESR is
+inferred from experimental ripple
+measurements, and the model does not
+necessarily reproduce all frequency-dependent
+or layout-related parasitic effects
+of the physical prototype.
+
+The archived simulation circuits,
+model files, measurement directives,
+and supporting analysis procedures
+form the basis for reproducing the
+reported simulation results.
+
+Where circuit revisions or corrected
+simulation procedures have been introduced,
+the associated results must be distinguished
+from those obtained using earlier
+configurations.
+
+The interpretation of simulation and
+experimental agreement therefore requires
+consistent operating conditions, measurement
+definitions, and circuit configurations.
+
+The archived \SI{22}{\ohm} efficiency sweep uses a limiter divider ratio of 0.141318 and an observed reference of \SI{0.75000}{\volt}. The hardware setting is \SI{1}{\volt}; the historical sweep does not establish the effective physical clamp or the cause of the \SI{12}{\ohm} voltage droop.

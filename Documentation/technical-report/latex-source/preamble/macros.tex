@@ -1,0 +1,22 @@
+% Replace visible drafting prompts with verified prose during migration.
+\newcommand{\stubnote}[1]{%
+  \par\begingroup\small\color{ReportMuted}%
+  \textit{To develop.} #1\par\endgroup
+}
+\newcommand{\TBD}{\textcolor{ReportMuted}{\textit{TBD}}}
+\newcommand{\placeholderfigure}[2][30mm]{%
+  \begingroup
+  \setlength{\fboxsep}{8pt}%
+  \color{ReportRule}%
+  \fbox{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \centering\small\color{ReportMuted}#2}}%
+  \endgroup
+}
+% Common notation: use these inside math mode.
+\newcommand{\Vin}{V_{\mathrm{in}}}
+\newcommand{\Vout}{V_{\mathrm{out}}}
+\newcommand{\Iout}{I_{\mathrm{out}}}
+\newcommand{\fsw}{f_{\mathrm{s}}}
+\newcommand{\RL}{R_{\mathrm{L}}}
+\newcommand{\ESR}{R_{\mathrm{ESR}}}
+

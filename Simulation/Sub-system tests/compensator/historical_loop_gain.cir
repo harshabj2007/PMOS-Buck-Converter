@@ -1,0 +1,21 @@
+* AC-5S | Historical Type-III loop-gain sweep
+* This measures return ratio, NOT closed-loop line rejection.
+* Inspect DC operating point separately: duty must not be clamped.
+* Use the original TS27X single-channel core, not a dual pin wrapper.
+.include "../../Models/external/ts27x_family.lib"
+.param K=2.8 VIN_DC=3 LINE_AC=0 LOOP_AC=1
+.step param K list 2 2.4 2.8
+.step param VIN_DC list 3 5
+.temp 27
+.include "historical_averaged_plant.inc"
+
+.ac dec 300 10 100k
+* Voltage injection estimate: L(jw) = -V(OUT)/V(SENSE).
+* Assumes low output-side impedance relative to sensing input impedance.
+* Examine ALL crossings in the Bode plot; FALL=LAST is not a proof of
+* stability. Use phase at relevant downward unity-gain crossing(s).
+.meas AC FC WHEN mag(-V(OUT)/V(SENSE))=1 FALL=LAST
+.meas AC LOOP_AT_FC FIND (-V(OUT)/V(SENSE)) AT=FC
+* Read phase from complex result; PM=180 deg+unwrapped phase at FC.
+* Check phase convention and crossing; averaged model omits PWM dynamics.
+.end

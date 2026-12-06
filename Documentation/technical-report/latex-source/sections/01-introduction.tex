@@ -1,0 +1,185 @@
+
+\section{Introduction}
+\label{sec:introduction}
+
+Linear voltage regulators offer relatively simple
+control, continuous output regulation, and low
+switching-related noise. However, their principal
+limitation is poor power-conversion efficiency
+when the difference between the input and output
+voltages is significant.
+
+In a preceding investigation, an NMOS-based linear
+voltage regulator was designed and implemented
+to maintain a regulated output voltage of
+\SI{1.2}{\volt} from a variable DC input supply
+of \SIrange{3}{5}{\volt}.
+
+In a linear regulator, the series pass transistor
+operates in its active region, continuously
+dissipating the excess electrical power.
+Neglecting the power consumed by the control
+circuitry and assuming approximately equal
+input and output currents, the ideal efficiency is
+
+\begin{equation}
+    \eta_{\mathrm{linear,ideal}}
+    \approx
+    \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}}
+    =
+    \frac{V_{\mathrm{out}}}{V_{\mathrm{in}}}.
+    \label{eq:intro-linear-efficiency}
+\end{equation}
+
+For an output voltage of \SI{1.2}{\volt},
+the theoretical efficiency is only $40\%$
+at an input voltage of \SI{3}{\volt} and
+decreases to $24\%$ at \SI{5}{\volt}.
+
+At a load current of \SI{100}{\milli\ampere},
+the corresponding idealized power dissipation
+in the series pass transistor is approximately
+\SI{180}{\milli\watt} and
+\SI{380}{\milli\watt}, respectively.
+
+These losses become particularly significant
+in applications where power efficiency and
+thermal management are important.
+
+This limitation motivates the use of a switching
+regulator, in which the power transistor operates
+predominantly in its ON and OFF states rather
+than continuously dissipating power associated
+with the input-to-output voltage difference.
+
+In a buck DC--DC converter, a controlled
+switching waveform transfers energy through
+an inductor, while an output capacitor filters
+the switching-related voltage variation.
+
+By controlling the switching duty cycle through
+a feedback mechanism, the converter can maintain
+a regulated output despite variations in input
+voltage and load current.
+
+Consequently, a buck converter offers the
+possibility of substantially improved power-stage
+efficiency compared with linear regulation.
+
+However, this improvement introduces additional
+considerations, including semiconductor conduction
+and switching losses, inductor winding resistance,
+capacitor equivalent series resistance,
+output-voltage ripple, and feedback-loop stability.
+
+At relatively low output-power levels, the
+consumption of the control and gate-driving
+circuitry may also become a significant
+determinant of overall converter efficiency.
+
+The present work investigates these engineering
+trade-offs through the analytical design,
+simulation, implementation, and experimental
+characterization of a closed-loop PMOS-based
+asynchronous buck DC--DC converter.
+
+
+% ==================================================
+\subsection{Scope and Contribution}
+\label{subsec:introduction-scope}
+% ==================================================
+
+The converter is designed to regulate an input
+voltage of \SIrange{3}{5}{\volt} to a nominal
+output voltage of \SI{1.2}{\volt}, with a
+maximum nominal load current of
+\SI{100}{\milli\ampere} and a switching
+frequency of \SI{100}{\kilo\hertz}.
+
+The control architecture employs analog
+voltage-mode PWM, a complementary transistor
+gate driver, an active control-voltage limiter,
+and a Type-III compensation network.
+
+The principal contribution of this work is
+the end-to-end engineering investigation of
+a discrete switching voltage regulator,
+encompassing theoretical modelling, practical
+component selection, feedback-control design,
+circuit simulation, and experimental
+performance characterization.
+
+Established buck-converter theory is applied
+to examine the behaviour of the implemented
+circuit under practical component and
+measurement constraints.
+
+Particular emphasis is placed on:
+
+\begin{enumerate}
+
+    \item Analytical modelling of continuous
+    and discontinuous conduction.
+
+    \item Practical realization of the power
+    stage and analog feedback controller.
+
+    \item Comparison of theoretical predictions,
+    LTspice simulations, and experimental
+    measurements.
+
+    \item Evaluation of voltage regulation,
+    output ripple, and power-conversion
+    efficiency.
+
+    \item Identification of implementation
+    limitations and potential improvements.
+
+\end{enumerate}
+
+The investigation is presented as an engineering
+design and characterization study rather than
+the development of a novel converter topology.
+
+Performance is assessed against the original
+electrical design objectives, with explicit
+distinction between achieved specifications,
+analytical estimates, measured quantities,
+and unresolved limitations.
+
+
+% ==================================================
+\subsection{Organization of the Report}
+\label{subsec:report-organization}
+% ==================================================
+
+The electrical specifications and system
+boundaries are established in
+\cref{sec:objectives}, followed by the converter
+architecture in \cref{sec:architecture}.
+
+The theoretical models, power-stage component
+selection, and feedback-compensation design
+are developed in
+\cref{sec:theory,sec:power-stage,sec:control}.
+
+The simulation and experimental methodologies
+are described in
+\cref{sec:simulation,sec:experiment}.
+
+The resulting converter performance is evaluated
+in \cref{sec:results}, followed by a discussion
+of implementation limitations and potential
+improvements in \cref{sec:limitations}.
+
+The principal findings are summarized in
+\cref{sec:conclusion}.
+
+Supporting component information, supplementary
+results, and reproducibility documentation
+are provided in the appendices. switching-related voltage variation
+\cite{erickson2020}.
+
+% Add verified literature citations for established
+% linear-regulator, buck-converter, and feedback-control
+% theory during the bibliography audit.

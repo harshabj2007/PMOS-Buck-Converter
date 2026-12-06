@@ -1,0 +1,5 @@
+vin_v,load_ohm,samples,output_mVpp,background_mVpp,approximate_residual_mVpp,approximate_residual_percent,role_assignment
+3,12,2000,6.895,3.502,5.87,0.489,original-label
+5,12,2000,9.844,3.761,9.123,0.76,original-label
+3,120,2000,5.347,1.381,4.956,0.413,inferred
+5,120,2000,6.497,2.052,5.453,0.454,inferred

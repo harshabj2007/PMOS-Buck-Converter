@@ -1,0 +1,41 @@
+* Reference + RC soft-start/reset prototype
+* Converted from the archived BZX55C5V1_test.asc.
+* The original reset transistor had no explicit part number in ASC;
+* 2N3904 is an explicit project-consistent choice for this revised test.
+* This soft-start was NOT fitted to the final practical converter.
+.include "../../Models/external/BZX55C5V1.lib"
+.lib standard.bjt
+.param RPOT=22k ALPHA=0.22567 RSS=47k CSS=100n
+.temp 27
+
+VRAIL VCC12 0 12
+RZ VCC12 VZ 1.5k
+XZD 0 VZ BZX5V1
+RUP VZ V_REF {(1-ALPHA)*RPOT}
+RLOW V_REF 0 {ALPHA*RPOT}
+* Unbuffered divider: its Thevenin resistance adds to RSS.
+R_SS V_REF REF_SS {RSS}
+C_SS REF_SS 0 {CSS}
+* Reset asserted HIGH at startup and again between 35 and 40 ms.
+V_RST RST 0 PWL(0 5 2m 5 2.001m 0 35m 0 35.001m 5 40m 5 40.001m 0 65m 0)
+R3 RST BRESET 10k
+RBS BRESET 0 100k
+QRESET REF_SS BRESET 0 2N3904
+
+.tran 0 65m 0 2u
+.meas TRAN VZ_STABLE AVG V(VZ) FROM=25m TO=30m
+.meas TRAN VREF_STABLE AVG V(V_REF) FROM=25m TO=30m
+.meas TRAN REF_20MS FIND V(REF_SS) AT=22m
+.meas TRAN REF_RESET FIND V(REF_SS) AT=38m
+.meas TRAN REF_RESTART FIND V(REF_SS) AT=60m
+.meas TRAN REF_FINAL AVG V(REF_SS) FROM=63m TO=65m
+.meas TRAN VSET_34 FIND V(V_REF) AT=34m
+.meas TRAN VSS_34 FIND V(REF_SS) AT=34m
+* Positive resistor current means charging the capacitor.
+* The ASC orientation was opposite (its historical IRSS_34 was negative).
+.meas TRAN IRSS_34 FIND I(R_SS) AT=34m
+.meas TRAN ICSS_34 FIND I(C_SS) AT=34m
+.meas TRAN DROP_34 PARAM VSET_34-VSS_34
+.meas TRAN RTH_EST PARAM RPOT*ALPHA*(1-ALPHA)
+.meas TRAN TAU_EST PARAM (RSS+RTH_EST)*CSS
+.end

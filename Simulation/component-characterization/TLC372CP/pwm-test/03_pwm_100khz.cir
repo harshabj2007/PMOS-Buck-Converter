@@ -1,0 +1,39 @@
+* TLC372CP dual PWM: original standalone ramp/load with the final model
+* HIGH duty, not gate LOW duty or converter switching-node duty.
+* The final converter has different ramp-reset timing and driver loading.
+.include "../../../Models/custom/TLC372CP_mod.lib"
+.temp 27
+VCC VDD 0 12
+VIN VPU 0 5
+VCTRL VCTRL 0 0.50
+VRAMP RAMP 0 PULSE(0.2 1.2 0 9.9u 50n 1n 10u)
+XU1 N1 RAMP VCTRL 0 VCTRL RAMP N2 VDD
++ TLC372CP_CUSTOM PARAMS: VOS1=1m VOS2=-1m
+RPU1 VPU N1 5.1k
+RPU2 VPU N2 5.1k
+* 15p EXTERNAL plus 5p internal per channel = nominal 20p.
+CL1 N1 0 15p
+CL2 N2 0 15p
+CDEC VDD 0 100n
+.options plotwinsize=0
+* 0.1 ns maximum step; smaller crossing differences are not reliably resolved.
+* Keep all startup data, then select an explicit settled cycle after 39 us.
+.tran 0 70u 0 0.1n
+.meas TRAN T_HIGH TRIG V(N1) VAL=2.5 TD=39u RISE=1
++ TARG V(N1) VAL=2.5 TD=39u FALL=1
+.meas TRAN T_PERIOD TRIG V(N1) VAL=2.5 TD=39u RISE=1
++ TARG V(N1) VAL=2.5 TD=39u RISE=2
+.meas TRAN DUTY_PCT PARAM 100*T_HIGH/T_PERIOD
+.meas TRAN T_HIGH2 TRIG V(N2) VAL=2.5 TD=39u RISE=1
++ TARG V(N2) VAL=2.5 TD=39u FALL=1
+.meas TRAN T_PERIOD2 TRIG V(N2) VAL=2.5 TD=39u RISE=1
++ TARG V(N2) VAL=2.5 TD=39u RISE=2
+.meas TRAN DUTY2_PCT PARAM 100*T_HIGH2/T_PERIOD2
+* Positive mismatch means channel 2 crosses later.
+.meas TRAN RISE_MISMATCH TRIG V(N1) VAL=2.5 TD=39u RISE=1
++ TARG V(N2) VAL=2.5 TD=39u RISE=1
+.meas TRAN FALL_MISMATCH TRIG V(N1) VAL=2.5 TD=39u FALL=1
++ TARG V(N2) VAL=2.5 TD=39u FALL=1
+* Ideal rising-sawtooth law gives 30%; finite PULSE reset gives 30.34%
+* for zero offset and zero delay. Offsets are imposed, not measured mismatch.
+.end

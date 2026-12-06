@@ -1,0 +1,13 @@
+* AO3401A PM-2B: qualitative transfer curve, VDS=-5 V, TA=25 C
+* Sweep source-to-gate voltage so the x-axis directly equals -VGS.
+* Plot I(VDRAIN), or abs(I(VDRAIN)), against the DC sweep axis (VSG).
+* This is NOT VGS(th): the datasheet threshold test uses VDS=VGS.
+.include "../../../Models/external/AO3401A.mod"
+.temp 25
+VSRC S 0 5
+VDRAIN D 0 0
+VGATE S G 0
+XQ1 D G S AO3401A
+.dc VGATE 0 2.5 0.01
+.meas DC ID_AT_VSG_2P5 FIND I(VDRAIN) AT=2.5
+.end

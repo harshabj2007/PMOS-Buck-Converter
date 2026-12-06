@@ -1,0 +1,56 @@
+
+\section*{Abstract}
+
+This work presents the design, simulation, and
+experimental characterization of a closed-loop
+PMOS-based asynchronous buck DC--DC converter
+intended to regulate a variable input voltage of
+\SIrange{3}{5}{\volt} to a nominal output of
+\SI{1.2}{\volt}, with a maximum nominal load
+current of \SI{100}{\milli\ampere}.
+
+The converter operates at a nominal switching
+frequency of \SI{100}{\kilo\hertz} and employs
+analog voltage-mode PWM, a complementary BJT
+gate driver, an active control-voltage limiter,
+and a Type-III compensation network.
+
+Analytical models are developed to investigate
+continuous and discontinuous conduction,
+output-voltage ripple, power-stage losses,
+and small-signal feedback behaviour.
+The converter is subsequently evaluated through
+LTspice simulations and experimental measurements.
+
+The experimental output voltage remains between
+\SI{1.199}{\volt} and \SI{1.202}{\volt} across
+the investigated load-regulation conditions.
+At a load resistance of \SI{22}{\ohm}, the
+experimental power-stage efficiency decreases
+from $68.18\%$ to $56.92\%$ as the input voltage
+increases from \SI{3}{\volt} to \SI{5}{\volt},
+compared with simulated efficiencies of
+$71.22\%$ and $58.55\%$, respectively.
+
+At the nominal full-load condition, the directly
+recorded output ripple is approximately
+\SI{6.90}{\milli\volt} and
+\SI{9.84}{\milli\volt} peak-to-peak at input
+voltages of \SI{3}{\volt} and \SI{5}{\volt},
+respectively, exceeding the specified
+\SI{1.2}{\milli\volt} ripple limit.
+
+The results demonstrate effective steady-state
+voltage regulation while highlighting limitations
+associated with passive-component parasitics,
+auxiliary control-circuit consumption, and
+incomplete quantitative stability validation.
+
+The investigation establishes a practical
+foundation for subsequent improvements in
+converter efficiency, output-ripple performance,
+and implementation architecture.
+
+{\small\textbf{Keywords ---} \reportkeywords.\par}
+\vspace{0.35em}
+{\color{ReportRule}\hrule height 0.4pt}

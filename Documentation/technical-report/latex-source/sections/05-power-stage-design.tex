@@ -1,0 +1,709 @@
+
+\section{Power-Stage Design and Component Selection}
+\label{sec:power-stage}
+
+The component selection for the buck converter was guided
+by the electrical design requirements, analytical
+considerations, LTspice simulations, and the availability
+of practical components.
+
+The inductor and output capacitor determine the current
+and voltage dynamics of the converter. Their selection
+involves a trade-off between switching ripple, transient
+response, component losses, and closed-loop control
+characteristics.
+
+The theoretical relationships established in
+\cref{sec:theory} are applied in this section to examine
+the selected power-stage configuration and its practical
+limitations.
+
+
+% ==================================================
+\subsection{Power-Stage Components}
+\label{subsec:power-stage-components}
+% ==================================================
+
+The principal components used in the power-conversion
+stage are summarized in \cref{tab:buck_power_components}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Principal components of the buck converter
+    power stage.}
+    \label{tab:buck_power_components}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+        \textbf{Component} &
+        \textbf{Value / Model} &
+        \textbf{Function} \\
+        \midrule
+
+        High-side PMOS, $Q_1$ &
+        AO3401A &
+        Controlled switching device \\
+
+        Schottky diode, $D_1$ &
+        1N5819 &
+        Freewheeling path for inductor current \\
+
+        Inductor, $L$ &
+        \SI{330}{\micro\henry} &
+        Energy storage and current smoothing \\
+
+        Output capacitor bank &
+        $10\times\SI{22}{\micro\farad}$ &
+        Output-voltage filtering \\
+
+        Load resistors, $R_L$ &
+        $12,\,22,\,47,\,120\,\Omega$ &
+        Experimental load characterization \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The components associated with PWM generation, gate
+driving, voltage-reference generation, and feedback
+compensation are discussed separately in the control
+circuit design section.
+
+
+% ==================================================
+\subsection{Switching Semiconductor Devices}
+\label{subsec:switching-devices}
+% ==================================================
+
+\subsubsection{High-Side PMOS Selection}
+
+The AO3401A P-channel MOSFET \cite{ao3401a}
+is employed as the high-side switching device,
+with its source connected to the main input
+supply.
+
+The use of a P-channel MOSFET simplifies the high-side
+gate-driving arrangement, since the device can be turned
+on by pulling its gate below the source potential.
+
+A separate bootstrap supply is therefore not required
+for the implemented switching configuration.
+
+For the specified input-voltage range, the ideal
+gate-to-source voltage during conduction varies between
+approximately $-3\,\mathrm{V}$ and $-5\,\mathrm{V}$,
+assuming the gate is pulled sufficiently close to ground.
+
+The actual gate-to-source voltage depends on the
+electrical characteristics of the complementary
+transistor driver.
+
+The suitability of the switching device depends on
+its drain-source voltage rating, available gate-voltage
+swing, on-state resistance, current capability, and
+gate-charge characteristics.
+
+In particular, the on-state resistance must be
+considered at the available gate-to-source voltage,
+rather than inferred solely from the MOSFET threshold
+voltage.
+
+The PMOS conduction and switching losses follow the
+relationships developed in \cref{subsec:loss-modelling}.
+
+% Verify device ratings and manufacturer datasheet
+% references before final publication.
+
+
+\subsubsection{Freewheeling Diode Selection}
+
+The 1N5819 Schottky diode \cite{diode1n5819}
+provides a conduction path for the inductor
+current when the PMOS is turned off.
+
+The use of a Schottky diode is advantageous in a
+low-output-voltage asynchronous buck converter because
+of its relatively low forward-voltage drop and the
+absence of substantial minority-carrier reverse
+recovery.
+
+Nevertheless, the diode forward-voltage drop represents
+a significant fraction of the nominal
+\SI{1.2}{\volt} output voltage.
+
+As established in \cref{eq:buck_nonideal_duty}, this
+voltage drop increases the duty cycle required to
+maintain the specified output voltage.
+
+The associated conduction loss is approximately
+
+\begin{equation}
+    P_{\mathrm{diode}}
+    \approx (1-D)V_F I_L
+\end{equation}
+
+under the CCM assumptions developed previously.
+
+A forward-voltage drop of \SI{0.3}{\volt} is used
+as an illustrative value in the first-order analytical
+calculations.
+
+The actual diode forward voltage depends on the
+instantaneous current and junction temperature.
+The assumed value is therefore not treated as an
+independently measured constant.
+
+% Add verified manufacturer datasheet reference.
+
+
+% ==================================================
+\subsection{Inductor Selection}
+\label{subsec:inductor-selection}
+% ==================================================
+
+The inductor limits the rate of change of current
+according to
+
+\begin{equation}
+    v_L=L\frac{di_L}{dt}.
+\end{equation}
+
+Consequently, a larger inductance reduces the
+switching-current ripple but also limits the rate at
+which the inductor current can respond to changes
+in load demand.
+
+For continuous-conduction operation, the approximate
+peak-to-peak current ripple is given by
+\cref{eq:inductor_current_ripple}.
+
+The practical design employs
+
+\begin{equation}
+    \boxed{
+        L=\SI{330}{\micro\henry},
+        \qquad
+        f_s=\SI{100}{\kilo\hertz}.
+    }
+\end{equation}
+
+For a nominal output voltage of \SI{1.2}{\volt}
+and an illustrative diode forward drop of
+\SI{0.3}{\volt}, the estimated current ripple
+ranges from approximately \SI{25}{\milli\ampere}
+to \SI{33}{\milli\ampere} over the specified
+input-voltage range, neglecting winding resistance.
+
+The selected inductance provides current smoothing
+at the specified switching frequency while retaining
+a finite current slew rate for dynamic load regulation.
+
+The estimated conduction-mode boundaries for this
+inductance are summarized in
+\cref{tab:conduction-boundary}.
+
+
+\subsubsection{Inductor Current Slew Rate and Load Response}
+
+Consider a sudden load transition from
+\SI{22}{\ohm} to \SI{12}{\ohm} at a nominal
+output voltage of \SI{1.2}{\volt}.
+
+The required increase in steady-state inductor
+current is
+
+\begin{equation}
+\begin{aligned}
+    \Delta I_{\mathrm{load}}
+    &=
+    V_{\mathrm{out}}
+    \left(
+        \frac{1}{12}-\frac{1}{22}
+    \right)
+    \\
+    &=
+    1.2
+    \left(
+        \frac{1}{12}-\frac{1}{22}
+    \right)
+    \\
+    &\approx
+    \SI{45.5}{\milli\ampere}.
+\end{aligned}
+\label{eq:design-load-step}
+\end{equation}
+
+Immediately before the disturbance, the average
+inductor current is approximately
+\SI{54.5}{\milli\ampere}.
+
+At an input voltage of \SI{3}{\volt}, using this
+average current as a representative instantaneous
+current, the initial ON-state current slew rate,
+including inductor winding resistance, is
+
+\begin{equation}
+\begin{aligned}
+    \left.\frac{di_L}{dt}\right|_{\mathrm{ON}}
+    &\approx
+    \frac{
+        V_{\mathrm{in}}-V_{\mathrm{out}}
+        -I_LR_{\mathrm{DCR}}
+    }{L}
+    \\[4pt]
+    &=
+    \frac{
+        3-1.2-(0.0545)(4.2)
+    }{330\times10^{-6}}
+    \\[4pt]
+    &\approx
+    \boxed{
+        \SI{4.76}{\milli\ampere\per\micro\second}
+    }.
+\end{aligned}
+\label{eq:design-current-slew}
+\end{equation}
+
+The PMOS on-state voltage drop is neglected in this
+first-order calculation.
+
+If the estimated ON-state slope were maintained
+constant, supplying the additional load current
+would require approximately
+
+\begin{equation}
+    t_{\mathrm{ON,est}}
+    \approx
+    \frac{45.5}{4.76}
+    \approx
+    \SI{9.6}{\micro\second}.
+\end{equation}
+
+This quantity represents an illustrative accumulated
+switch ON-time estimate rather than the actual
+closed-loop recovery time.
+
+In practice, the inductor current also decreases
+during the OFF intervals, the ON-state slope varies
+with current, and the duty cycle is constrained by
+the PWM controller.
+
+Consequently, the inductor cannot respond
+instantaneously to a load disturbance. The output
+capacitor initially supplies the current deficit
+until the feedback controller increases the average
+inductor current.
+
+Increasing the inductance reduces switching-current
+ripple, but also reduces the available current slew
+rate. Conversely, a smaller inductance permits faster
+current response at the expense of increased ripple
+and potentially higher peak-current losses.
+
+
+\subsubsection{Inductor Winding Resistance}
+
+The selected \SI{330}{\micro\henry} inductor
+exhibited a measured DC winding resistance of
+approximately
+
+\begin{equation}
+    R_{\mathrm{DCR}}=\SI{4.2}{\ohm}.
+\end{equation}
+
+Using \cref{eq:inductor-rms-current}, the winding
+conduction loss in CCM is approximated by
+
+\begin{equation}
+    P_{\mathrm{DCR}}
+    \approx
+    \left(
+        I_L^2+\frac{(\Delta I_L)^2}{12}
+    \right)
+    R_{\mathrm{DCR}}.
+\end{equation}
+
+At the rated load current of
+\SI{100}{\milli\ampere}, the winding loss
+is bounded below by
+
+\begin{equation}
+    P_{\mathrm{DCR}}
+    \geq
+    (0.1)^2(4.2)
+    =
+    \boxed{\SI{42}{\milli\watt}}.
+    \label{eq:minimum-winding-loss}
+\end{equation}
+
+This represents a significant power loss relative
+to the nominal output power of
+
+\begin{equation}
+    P_{\mathrm{out}}
+    =
+    V_{\mathrm{out}}I_{\mathrm{out}}
+    =
+    \SI{120}{\milli\watt}.
+\end{equation}
+
+Even if all other components were lossless,
+the power-conversion efficiency at this nominal
+operating point would be bounded by
+
+\begin{equation}
+\begin{aligned}
+    \eta_{\max}
+    &\leq
+    \frac{
+        P_{\mathrm{out}}
+    }{
+        P_{\mathrm{out}}+I_L^2R_{\mathrm{DCR}}
+    }
+    \times100\%
+    \\
+    &=
+    \frac{120}{120+42}\times100\%
+    \\
+    &\approx
+    \boxed{74.1\%}.
+\end{aligned}
+\label{eq:dcr-efficiency-bound}
+\end{equation}
+
+Additional ripple-current loss, magnetic-core loss,
+semiconductor losses, and gate-driving losses
+further reduce the achievable efficiency.
+
+Thus, the winding resistance of the available
+inductor constitutes an important limitation of
+the practical power-stage implementation.
+
+
+% ==================================================
+\subsection{Output Capacitor Selection}
+\label{subsec:capacitor-selection}
+% ==================================================
+
+The output capacitor supplies or absorbs the
+difference between the inductor current and the
+load current.
+
+As established in
+\cref{eq:capacitor-current,eq:capacitor_dynamics},
+
+\begin{equation}
+    \frac{dv_C}{dt}
+    =
+    \frac{i_L-i_{\mathrm{out}}}{C_{\mathrm{out}}}.
+\end{equation}
+
+A larger output capacitance reduces the rate of
+change of capacitor voltage during a sudden load
+disturbance, allowing additional time for the
+inductor current and feedback controller to respond.
+
+The selected nominal output capacitance is
+
+\begin{equation}
+    \boxed{
+        C_{\mathrm{out}}=\SI{220}{\micro\farad}.
+    }
+\end{equation}
+
+
+\subsubsection{Capacitive Response to Load Disturbances}
+
+For an abrupt increase in load current,
+$\Delta I_{\mathrm{load}}$, the inductor current
+cannot change instantaneously.
+
+Neglecting capacitor ESR, the initial output-voltage
+slope is approximately
+
+\begin{equation}
+    \left.
+        \frac{dv_{\mathrm{out}}}{dt}
+    \right|_{0^+}
+    \approx
+    -\frac{\Delta I_{\mathrm{load}}}{C_{\mathrm{out}}}.
+    \label{eq:load_transient_slope}
+\end{equation}
+
+For the load transition considered in
+\cref{eq:design-load-step},
+
+\begin{equation}
+\begin{aligned}
+    \left.
+        \frac{dv_{\mathrm{out}}}{dt}
+    \right|_{0^+}
+    &\approx
+    -\frac{45.5\times10^{-3}}
+    {220\times10^{-6}}
+    \\
+    &\approx
+    -\SI{0.207}{\milli\volt\per\micro\second}.
+\end{aligned}
+\end{equation}
+
+This illustrates the capacitor's role in buffering
+load-current disturbances until the feedback loop
+adjusts the inductor current.
+
+The result describes only the initial capacitive
+voltage slope. It does not account for the
+additional terminal-voltage deviation associated
+with capacitor ESR or the subsequent closed-loop
+transient response.
+
+
+\subsubsection{Output Ripple and ESR Design Budget}
+
+For approximately triangular inductor-current
+ripple in CCM, the capacitive component of
+output-voltage ripple is given by
+\cref{eq:ccm-capacitive-ripple}.
+
+Using the approximate maximum current ripple of
+\SI{33}{\milli\ampere},
+
+\begin{equation}
+\begin{aligned}
+    \Delta V_{C,\mathrm{pp}}
+    &\approx
+    \frac{\Delta I_L}
+    {8f_sC_{\mathrm{out}}}
+    \\[4pt]
+    &=
+    \frac{33\times10^{-3}}
+    {8(100\times10^3)(220\times10^{-6})}
+    \\[4pt]
+    &\approx
+    \SI{0.188}{\milli\volt}.
+\end{aligned}
+\end{equation}
+
+The ideal capacitive ripple therefore satisfies
+the specified \SI{1.2}{\milli\volt} peak-to-peak
+ripple limit under the assumed CCM model.
+
+However, practical capacitor ESR introduces
+an additional ripple component.
+
+From the conservative ripple estimate in
+\cref{eq:buck_esr_ripple}, a sufficient ESR
+design budget within the assumed model is
+
+\begin{equation}
+    R_{\mathrm{ESR}}
+    \lesssim
+    \frac{
+        \Delta V_{\mathrm{out,pp,max}}
+    }{
+        \Delta I_L
+    }
+    -
+    \frac{1}{8f_sC_{\mathrm{out}}}.
+\end{equation}
+
+For the selected output capacitance and
+switching frequency,
+
+\begin{equation}
+    \frac{1}{8f_sC_{\mathrm{out}}}
+    \approx
+    \SI{5.68}{\milli\ohm}.
+\end{equation}
+
+Consequently,
+
+\begin{equation}
+\begin{aligned}
+    R_{\mathrm{ESR,budget}}
+    &\approx
+    \frac{1.2\times10^{-3}}
+    {33\times10^{-3}}
+    -5.68\times10^{-3}
+    \\[4pt]
+    &\approx
+    \boxed{\SI{30.7}{\milli\ohm}}.
+\end{aligned}
+\label{eq:esr-design-budget}
+\end{equation}
+
+This value is a conservative design budget
+derived from the assumed CCM ripple waveform.
+It is not an exact necessary condition for
+meeting the ripple specification.
+
+Switching transients, equivalent series inductance,
+layout parasitics, and discontinuous-conduction
+operation are not included in this estimate.
+
+
+\subsubsection{Practical Capacitor-Bank Implementation}
+
+The nominal output capacitance was implemented
+using ten \SI{22}{\micro\farad} electrolytic
+capacitors connected in parallel.
+
+For $N$ identical capacitors with negligible
+interconnection impedance, the equivalent
+capacitance is
+
+\begin{equation}
+    C_{\mathrm{eq}}=NC_{\mathrm{individual}},
+\end{equation}
+
+and the equivalent series resistance is
+approximately
+
+\begin{equation}
+    R_{\mathrm{ESR,eq}}
+    \approx
+    \frac{R_{\mathrm{ESR,individual}}}{N}.
+\end{equation}
+
+For the implemented capacitor bank,
+
+\begin{equation}
+    C_{\mathrm{eq}}
+    =
+    10\times\SI{22}{\micro\farad}
+    =
+    \SI{220}{\micro\farad}.
+\end{equation}
+
+The parallel arrangement preserves the required
+nominal capacitance while potentially reducing
+the effective series resistance and distributing
+the ripple current among the individual capacitors.
+
+The actual equivalent impedance depends on
+capacitor tolerances, frequency-dependent ESR,
+equivalent series inductance, and interconnection
+parasitics.
+
+An approximate equivalent ESR of
+\SI{0.24}{\ohm} was subsequently inferred from
+the experimental ripple measurements at input
+voltages of \SI{3}{\volt} and \SI{5}{\volt}
+with a load resistance of \SI{12}{\ohm}.
+
+This value exceeds the analytical ESR design
+budget substantially and is consistent with
+the possibility of excessive output-voltage ripple.
+
+Unlike the measured inductor winding resistance,
+the equivalent capacitor ESR was not measured
+independently.
+
+It is therefore treated as an approximate,
+ripple-inferred modelling parameter rather than
+an independently verified component characteristic.
+
+The estimation procedure and its limitations are
+discussed in the subsequent simulation and
+experimental characterization sections.
+
+
+% ==================================================
+\subsection{LC Dynamics and Design Trade-offs}
+\label{subsec:lc-design-tradeoffs}
+% ==================================================
+
+The nominal natural frequency of the ideal LC
+output filter, obtained using
+\cref{eq:buck_lc_resonance}, is approximately
+
+\begin{equation}
+    f_0\approx\SI{591}{\hertz}.
+\end{equation}
+
+Although increasing the inductance or capacitance
+can improve certain ripple and transient
+characteristics, it also modifies the
+power-stage dynamics and therefore influences
+the feedback-compensation requirements.
+
+The winding resistance and capacitor ESR
+additionally modify the damping and frequency
+response of the practical power stage.
+
+The selected inductance and capacitance represent
+the practical LC configuration used in the
+converter rather than the outcome of a formal
+component-optimization procedure.
+
+Their suitability is assessed through steady-state
+regulation, output-ripple characterization,
+conversion-efficiency measurements, and the
+available dynamic-response results.
+
+
+% ==================================================
+\subsection{Nonidealities and Component Characterization}
+\label{subsec:passive-characterization}
+% ==================================================
+
+The principal passive-component parameters and
+their respective bases are summarized in
+\cref{tab:passive-component-characterization}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Output-filter parameters and their provenance.}
+    \label{tab:passive-component-characterization}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabularx}{\linewidth}{@{}Y l Y@{}}
+        \toprule
+
+        \textbf{Parameter} &
+        \textbf{Value} &
+        \textbf{Basis} \\
+
+        \midrule
+
+        Inductance, $L$ &
+        \SI{330}{\micro\henry} &
+        Nominal component value \\
+
+        Inductor DCR &
+        \SI{4.2}{\ohm} &
+        Experimental measurement \\
+
+        Output capacitance, $C_{\mathrm{out}}$ &
+        \SI{220}{\micro\farad} &
+        Nominal equivalent value \\
+
+        ESR design budget &
+        \SI{30.7}{\milli\ohm} &
+        Analytical estimate \\
+
+        Equivalent capacitor ESR &
+        \SI{0.24}{\ohm} &
+        Approximate ripple-based inference \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The distinction between nominal values, measured
+parameters, analytical estimates, and inferred
+modelling parameters is maintained throughout
+the subsequent analysis.
+
+In particular, agreement between experimental
+ripple measurements and simulations employing
+the inferred ESR does not constitute independent
+validation of that ESR value.
+
+The practical power-stage configuration is
+therefore evaluated with explicit consideration
+of the limitations of its component models
+and available characterization data.

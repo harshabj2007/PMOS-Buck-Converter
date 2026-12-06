@@ -1,0 +1,24 @@
+* TLC372CP M2: output LOW voltage versus forced sink current
+* Actual final-project custom model; not a TI vendor model.
+* CASE 1 preserves original IN+=0.4, IN-=0.5 V.
+* CASE 2 uses IN+=0, IN-=1 V for the datasheet's -1 V differential.
+* TI table reference at 5 V, 25 C, 4 mA: VOL max 400 mV.
+.include "../../../Models/custom/TLC372CP_mod.lib"
+.temp 25
+.param BIAS_CASE=1
+.param VP=table(BIAS_CASE,1,0.4,2,0)
+.param VM=table(BIAS_CASE,1,0.5,2,1)
+VCC VDD 0 5
+VPU VPU 0 5
+VP1 INP 0 {VP}
+VM1 INM 0 {VM}
+VP2 INP2 0 0.4
+VM2 INM2 0 0.5
+ILOAD VPU N1 DC 4m
+XU1 N1 INM INP 0 INP2 INM2 N2 VDD TLC372CP_CUSTOM
+R2OUT N2 VDD 5.1k
+.step param BIAS_CASE list 1 2
+.dc ILOAD 1m 6m 0.5m
+.meas DC VOL_4m FIND V(N1) AT=4m
+* Plot V(N1) over the FULL 1-6 mA sweep.
+.end

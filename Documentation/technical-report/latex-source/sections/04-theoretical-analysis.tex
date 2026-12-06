@@ -1,0 +1,1038 @@
+
+\section{Theoretical Analysis and Modelling}
+\label{sec:theory}
+
+This section develops the theoretical framework used
+to analyse the steady-state and dynamic behaviour of
+the buck converter. Ideal relationships are initially
+established and subsequently extended to account for
+practical component nonidealities.
+
+The resulting models provide the basis for power-stage
+component selection, feedback compensation, and the
+interpretation of simulation and experimental results.
+
+The theoretical framework follows established
+principles of switching-converter analysis,
+including inductor volt-second balance,
+capacitor charge balance, conduction-mode
+analysis, and averaged small-signal modelling
+\cite{erickson2020}.
+
+
+% ==================================================
+\subsection{Operating Principle of the Buck Converter}
+\label{subsec:buck-operating-principle}
+% ==================================================
+
+A buck converter is a switching DC--DC regulator that
+produces an average output voltage lower than its input.
+Unlike a linear regulator, it controls energy transfer
+through a periodically operated switch and an LC
+filter, thereby reducing power dissipation in the
+switching device.
+
+The proposed converter employs a high-side P-channel
+MOSFET ($Q_1$), a Schottky freewheeling diode ($D_1$),
+an inductor $L$, and an output capacitor
+$C_{\mathrm{out}}$, as illustrated in
+\cref{fig:buck_basic}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{circuitikz}[scale=0.85, transform shape]
+        \draw
+        (0,0) node[ground]{}
+        to[V, invert, l_=$V_{\mathrm{in}}$] (0,2.5)
+        -- (1,2.5)
+        to[spst, l=$Q_1$] (3,2.5)
+        node[circ] (sw) {}
+        to[L, l=$L$] (5.5,2.5)
+        node[circ] (vout) {}
+        -- (7.2,2.5)
+        to[R, l=$R_L$] (7.2,0)
+        -- (0,0);
+
+        \draw (3,0)
+        to[D, l_=$D_1$] (sw);
+
+        \draw (vout)
+        to[C, l=$C_{\mathrm{out}}$] (5.5,0);
+
+        \node[above] at (sw) {$V_{\mathrm{SW}}$};
+        \node[above] at (vout) {$V_{\mathrm{out}}$};
+    \end{circuitikz}
+
+    \caption{Simplified PMOS buck converter power stage.
+    The PMOS is represented by an ideal controlled switch.}
+    \label{fig:buck_basic}
+\end{figure}
+
+Let $T=1/f_s$ denote the switching period and
+$D=t_{\mathrm{ON}}/T$ denote the PMOS conduction
+duty cycle.
+
+The output voltage is assumed to vary negligibly
+within an individual switching period unless
+otherwise stated.
+
+
+\subsubsection{Switch ON Interval}
+
+When the PMOS conducts, the switching node is connected
+approximately to $V_{\mathrm{in}}$. The inductor stores
+energy as its current increases, while supplying the load.
+
+Neglecting conduction losses,
+
+\begin{equation}
+    v_{L,\mathrm{ON}}
+    =V_{\mathrm{in}}-V_{\mathrm{out}}.
+    \label{eq:buck_on}
+\end{equation}
+
+Consequently, the inductor-current slope is
+
+\begin{equation}
+    \frac{di_L}{dt}
+    =
+    \frac{V_{\mathrm{in}}-V_{\mathrm{out}}}{L}.
+\end{equation}
+
+
+\subsubsection{Switch OFF Interval}
+
+When the PMOS turns off, the inductor current continues
+through the Schottky diode while remaining positive.
+
+The switching node is clamped approximately to
+$-V_F$, where $V_F$ denotes the diode forward-voltage
+drop. Consequently,
+
+\begin{equation}
+    v_{L,\mathrm{OFF}}
+    =-V_F-V_{\mathrm{out}}.
+    \label{eq:buck_off}
+\end{equation}
+
+The corresponding current slope is
+
+\begin{equation}
+    \frac{di_L}{dt}
+    =
+    -\frac{V_{\mathrm{out}}+V_F}{L}.
+\end{equation}
+
+
+\subsubsection{Inductor Volt-Second Balance}
+
+Under periodic steady-state operation, the average
+voltage across the ideal inductive element must
+vanish over one switching period:
+
+\begin{equation}
+    \frac{1}{T}\int_0^T v_L(t)\,dt=0.
+    \label{eq:volt-second-balance}
+\end{equation}
+
+For continuous-conduction operation, applying this
+condition to the ON and OFF intervals gives
+
+\begin{equation}
+    D(V_{\mathrm{in}}-V_{\mathrm{out}})
+    +(1-D)(-V_F-V_{\mathrm{out}})=0.
+\end{equation}
+
+Rearranging,
+
+\begin{equation}
+    V_{\mathrm{out}}
+    =D(V_{\mathrm{in}}+V_F)-V_F.
+    \label{eq:buck_nonideal_duty}
+\end{equation}
+
+For an ideal freewheeling diode ($V_F=0$), this reduces to
+
+\begin{equation}
+    \boxed{
+    V_{\mathrm{out}}=DV_{\mathrm{in}}
+    }
+    \label{eq:buck_ideal_duty}
+\end{equation}
+
+For the specified \SI{1.2}{\volt} output, the ideal
+duty cycle varies from $0.40$ at an input voltage of
+\SI{3}{\volt} to $0.24$ at \SI{5}{\volt}.
+
+Including an illustrative Schottky forward drop of
+$V_F=\SI{0.3}{\volt}$ increases these values to
+approximately $0.455$ and $0.283$, respectively.
+
+Thus, the duty cycle must decrease as the input voltage
+increases to maintain a constant output. Practical
+conduction losses further modify this relationship.
+
+
+% ==================================================
+\subsection{Continuous and Discontinuous Conduction}
+\label{subsec:conduction-modes}
+% ==================================================
+
+The operating mode of a buck converter is determined
+by the behaviour of its inductor current over a
+switching period. Depending on the load current,
+the converter operates in either continuous
+conduction mode (CCM) or discontinuous conduction
+mode (DCM).
+
+
+\subsubsection{Continuous Conduction Mode}
+
+In CCM, the inductor current remains positive
+throughout the switching period.
+
+For approximately constant output voltage and
+negligible series resistance, the inductor-current
+slopes are
+
+\begin{equation}
+\frac{di_L}{dt}=
+\begin{cases}
+\dfrac{V_{\mathrm{in}}-V_{\mathrm{out}}}{L},
+& 0<t<DT,\\[8pt]
+-\dfrac{V_{\mathrm{out}}+V_F}{L},
+& DT<t<T.
+\end{cases}
+\end{equation}
+
+Applying steady-state volt-second balance, the
+peak-to-peak inductor-current ripple is
+
+\begin{equation}
+\begin{aligned}
+\Delta I_L
+&=
+\frac{(V_{\mathrm{in}}-V_{\mathrm{out}})D}
+{Lf_s}\\[4pt]
+&=
+\frac{(V_{\mathrm{out}}+V_F)(1-D)}
+{Lf_s}.
+\end{aligned}
+\label{eq:inductor_current_ripple}
+\end{equation}
+
+The average capacitor current is zero in periodic
+steady state. Therefore,
+
+\begin{equation}
+    I_{L,\mathrm{avg}}=I_{\mathrm{out}}.
+\end{equation}
+
+For approximately triangular current ripple,
+
+\begin{align}
+    I_{L,\min}
+    &=I_{\mathrm{out}}-\frac{\Delta I_L}{2},
+    \\
+    I_{L,\max}
+    &=I_{\mathrm{out}}+\frac{\Delta I_L}{2}.
+\end{align}
+
+
+\subsubsection{Boundary Between CCM and DCM}
+
+At light loads, the inductor current may decrease to
+zero before the next switching cycle begins.
+
+At the boundary between CCM and DCM,
+
+\begin{equation}
+    I_{L,\min}=0.
+\end{equation}
+
+The critical average output current is therefore
+
+\begin{equation}
+    \boxed{
+    I_{\mathrm{crit}}
+    =
+    \frac{\Delta I_L}{2}
+    =
+    \frac{(V_{\mathrm{out}}+V_F)(1-D)}
+    {2Lf_s}
+    }
+    \label{eq:critical_conduction_current}
+\end{equation}
+
+Consequently,
+
+\begin{equation}
+\begin{aligned}
+    I_{\mathrm{out}}>I_{\mathrm{crit}}
+    &\quad\Rightarrow\quad \mathrm{CCM},\\
+    I_{\mathrm{out}}=I_{\mathrm{crit}}
+    &\quad\Rightarrow\quad \mathrm{BCM},\\
+    I_{\mathrm{out}}<I_{\mathrm{crit}}
+    &\quad\Rightarrow\quad \mathrm{DCM},
+\end{aligned}
+\end{equation}
+
+where BCM denotes boundary conduction mode.
+
+The corresponding critical load resistance is
+
+\begin{equation}
+    R_{\mathrm{L,crit}}
+    =
+    \frac{V_{\mathrm{out}}}{I_{\mathrm{crit}}}
+    =
+    \frac{2Lf_sV_{\mathrm{out}}}
+    {(V_{\mathrm{out}}+V_F)(1-D)}.
+    \label{eq:critical-load-resistance}
+\end{equation}
+
+Similarly, for a specified output current, the
+critical inductance is
+
+\begin{equation}
+    L_{\mathrm{crit}}
+    =
+    \frac{(V_{\mathrm{out}}+V_F)(1-D)}
+    {2f_sI_{\mathrm{out}}}.
+    \label{eq:critical-inductance}
+\end{equation}
+
+These boundary expressions are derived using the
+piecewise-linear current approximation and neglect
+series conduction resistances.
+
+
+% INSERT ORIGINAL CCM/DCM WAVEFORM FIGURE HERE.
+\begin{figure}[htbp]
+\centering
+
+\begin{tikzpicture}
+
+% ---------------- CCM ----------------
+\begin{axis}[
+    width=0.46\textwidth,
+    height=5.5cm,
+    at={(0,0)},
+    anchor=south west,
+    axis lines=left,
+    xmin=0, xmax=10,
+    ymin=0, ymax=2.4,
+    xtick={4,10},
+    xticklabels={$DT$, $T$},
+    ytick=\empty,
+    xlabel={$t$},
+    ylabel={$i_L$},
+    title={Continuous Conduction Mode (CCM)},
+    title style={font=\small},
+    every axis plot/.append style={thick, blue!70!black},
+    clip=false
+]
+
+% triangular waveform
+\addplot coordinates {(0,0.8) (4,1.8) (10,0.8)};
+
+% average current
+\addplot[dashed, gray] coordinates {(0,1.3) (10,1.3)};
+\node[gray] at (axis cs:9.1,1.38) {$I_{\mathrm{out}}$};
+
+% I_Lmax and I_Lmin
+\addplot[densely dashed, black!70] coordinates {(0,1.8) (10,1.8)};
+\addplot[densely dashed, black!70] coordinates {(0,0.8) (10,0.8)};
+
+\node[left] at (axis cs:0,1.8) {$I_{L,\max}$};
+\node[left] at (axis cs:0,0.8) {$I_{L,\min}$};
+
+% vertical line at DT
+\addplot[densely dashed, black] coordinates {(4,0) (4,1.8)};
+
+\end{axis}
+
+% ---------------- DCM ----------------
+\begin{axis}[
+    width=0.46\textwidth,
+    height=5.5cm,
+    at={(8.1cm,0)},
+    anchor=south west,
+    axis lines=left,
+    xmin=0, xmax=10,
+    ymin=0, ymax=2.4,
+    xtick={4,7,10},
+    xticklabels={$DT$, $(D+\delta)T$, $T$},
+    ytick=\empty,
+    xlabel={$t$},
+    ylabel={$i_L$},
+    title={Discontinuous Conduction Mode (DCM)},
+    title style={font=\small},
+    every axis plot/.append style={thick, blue!70!black},
+    clip=false
+]
+
+% triangular waveform with zero-current interval
+\addplot coordinates {(0,0) (4,1.8) (7,0) (10,0)};
+
+% I_Lmax and zero current line
+\addplot[densely dashed, black!70] coordinates {(0,1.8) (10,1.8)};
+\addplot[densely dashed, black!70] coordinates {(0,0) (10,0)};
+
+\node[left] at (axis cs:0,1.8) {$I_{L,\max}$};
+\node[left] at (axis cs:0,0) {$I_{L,\min}=0$};
+
+% vertical lines
+\addplot[densely dashed, black] coordinates {(4,0) (4,1.8)};
+\addplot[densely dashed, black] coordinates {(7,0) (7,1.0)};
+
+\end{axis}
+
+\end{tikzpicture}
+
+\caption{Illustrative inductor-current waveforms in continuous
+and discontinuous conduction modes. In CCM, the inductor current
+remains strictly positive over the entire switching period,
+whereas in DCM it falls to zero for a finite interval.}
+\label{fig:ccm_dcm}
+\end{figure}
+
+
+\subsubsection{Discontinuous Conduction Mode}
+
+In DCM, the inductor current reaches zero before the
+next switching cycle begins. The freewheeling diode
+prevents reverse inductor current, resulting in a
+finite zero-current interval in the idealized model.
+
+The switching period is divided into three intervals:
+
+\begin{enumerate}
+    \item PMOS conduction: $0<t<DT$.
+    \item Diode conduction: $DT<t<(D+\delta)T$.
+    \item Zero-current interval: $(D+\delta)T<t<T$.
+\end{enumerate}
+
+Here, $\delta$ is the fraction of the switching period
+during which the freewheeling diode conducts, and
+
+\begin{equation}
+    D+\delta<1.
+\end{equation}
+
+Neglecting series resistances, the peak inductor
+current is
+
+\begin{equation}
+    I_{L,\mathrm{pk}}
+    =
+    \frac{(V_{\mathrm{in}}-V_{\mathrm{out}})D}
+    {Lf_s}.
+    \label{eq:dcm-peak-current}
+\end{equation}
+
+During the diode-conduction interval, the inductor
+current decreases from its peak value to zero.
+Therefore,
+
+\begin{equation}
+    I_{L,\mathrm{pk}}
+    =
+    \frac{(V_{\mathrm{out}}+V_F)\delta}
+    {Lf_s}.
+\end{equation}
+
+Equating the two expressions yields
+
+\begin{equation}
+    \delta
+    =
+    D\frac{V_{\mathrm{in}}-V_{\mathrm{out}}}
+    {V_{\mathrm{out}}+V_F}.
+    \label{eq:dcm-diode-interval}
+\end{equation}
+
+The average inductor current is obtained from the
+area of its approximately triangular waveform:
+
+\begin{equation}
+    I_{\mathrm{out}}
+    =
+    \frac{1}{2}I_{L,\mathrm{pk}}(D+\delta).
+    \label{eq:dcm-average-current}
+\end{equation}
+
+Substitution gives
+
+\begin{equation}
+    I_{\mathrm{out}}
+    =
+    \frac{
+        D^2(V_{\mathrm{in}}-V_{\mathrm{out}})
+        (V_{\mathrm{in}}+V_F)
+    }{
+        2Lf_s(V_{\mathrm{out}}+V_F)
+    }.
+    \label{eq:dcm-current-nonideal}
+\end{equation}
+
+For an ideal freewheeling diode, define the
+voltage-conversion ratio and dimensionless
+conduction parameter as
+
+\begin{equation}
+    M=\frac{V_{\mathrm{out}}}{V_{\mathrm{in}}},
+    \qquad
+    K=\frac{2Lf_s}{R_L}.
+\end{equation}
+
+Using $I_{\mathrm{out}}=V_{\mathrm{out}}/R_L$,
+the DCM current relationship becomes
+
+\begin{equation}
+    KM^2=D^2(1-M).
+\end{equation}
+
+Solving the quadratic equation and retaining
+the positive physical solution gives
+
+\begin{equation}
+    \boxed{
+    M
+    =
+    \frac{2}
+    {1+\sqrt{1+\dfrac{4K}{D^2}}}
+    }
+    \label{eq:dcm-conversion-ratio}
+\end{equation}
+
+for $D>0$ within the DCM operating region.
+
+Unlike CCM, the DCM voltage-conversion ratio depends
+on the load resistance, inductance, and switching
+frequency in addition to the duty cycle.
+
+Consequently, the CCM conversion relationship cannot
+be applied directly under discontinuous-conduction
+conditions.
+
+
+\subsubsection{Evaluation for the Proposed Converter}
+
+For $L=\SI{330}{\micro\henry}$,
+$f_s=\SI{100}{\kilo\hertz}$,
+$V_{\mathrm{out}}=\SI{1.2}{\volt}$, and an
+illustrative Schottky forward drop of
+$V_F=\SI{0.3}{\volt}$, the CCM boundary approximation
+gives the results in \cref{tab:conduction-boundary}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Estimated conduction-mode boundaries
+    neglecting series conduction resistances.}
+    \label{tab:conduction-boundary}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        $\Vin$ (V) &
+        $D$ &
+        $\Delta I_L$ (mA) &
+        $I_{\mathrm{crit}}$ (mA) &
+        $R_{\mathrm{L,crit}}$ ($\Omega$) \\
+        \midrule
+        3 & 0.455 & 24.8 & 12.4 & 96.8 \\
+        5 & 0.283 & 32.6 & 16.3 & 73.6 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+At the nominal \SI{12}{\ohm} load,
+$I_{\mathrm{out}}\approx\SI{100}{\milli\ampere}$,
+which is substantially above the estimated critical
+current. Hence, continuous-conduction operation is
+expected at the rated load.
+
+At lighter loads, particularly \SI{120}{\ohm},
+discontinuous conduction is predicted by the
+approximate model.
+
+These estimates neglect the measured inductor
+winding resistance and other conduction losses,
+which modify the duty cycle and current ripple in
+the practical converter. The actual conduction mode
+is subsequently investigated using simulated
+inductor-current and experimental switching-node
+waveforms.
+
+
+% ==================================================
+\subsection{Output-Voltage Ripple Modelling}
+\label{subsec:ripple-theory}
+% ==================================================
+
+The output capacitor supplies or absorbs the difference
+between the inductor and load currents:
+
+\begin{equation}
+    i_C=i_L-i_{\mathrm{out}}.
+    \label{eq:capacitor-current}
+\end{equation}
+
+For an ideal capacitor,
+
+\begin{equation}
+    i_C=C_{\mathrm{out}}
+    \frac{dv_C}{dt}.
+    \label{eq:capacitor_dynamics}
+\end{equation}
+
+When the capacitor is represented by an ideal
+capacitance in series with an equivalent series
+resistance, the output voltage becomes
+
+\begin{equation}
+    v_{\mathrm{out}}(t)
+    =
+    v_C(t)+R_{\mathrm{ESR}}i_C(t),
+    \label{eq:capacitor-terminal-voltage}
+\end{equation}
+
+where equivalent series inductance is neglected.
+
+
+\subsubsection{Capacitive Ripple in CCM}
+
+For approximately triangular inductor-current ripple,
+and assuming that the load current is approximately
+constant within a switching period, the capacitor
+current has a peak-to-peak variation equal to
+$\Delta I_L$.
+
+The charge accumulated between consecutive
+capacitor-voltage extrema is
+
+\begin{equation}
+    \Delta Q
+    =
+    \frac{1}{2}
+    \left(\frac{T}{2}\right)
+    \left(\frac{\Delta I_L}{2}\right)
+    =
+    \frac{\Delta I_LT}{8}.
+\end{equation}
+
+Consequently, the capacitive component of the
+output-voltage ripple is
+
+\begin{equation}
+    \boxed{
+    \Delta V_{C,\mathrm{pp}}
+    \approx
+    \frac{\Delta I_L}
+    {8f_sC_{\mathrm{out}}}
+    }
+    \label{eq:ccm-capacitive-ripple}
+\end{equation}
+
+
+\subsubsection{Equivalent Series Resistance}
+
+The equivalent series resistance introduces an
+additional voltage variation proportional to
+the capacitor ripple current.
+
+Under the CCM triangular-current approximation,
+
+\begin{equation}
+    \Delta V_{\mathrm{ESR,pp}}
+    \approx
+    R_{\mathrm{ESR}}\Delta I_L.
+\end{equation}
+
+A conservative estimate of the combined ripple
+magnitude is therefore
+
+\begin{equation}
+    \boxed{
+    \Delta V_{\mathrm{out,pp}}
+    \lesssim
+    \Delta I_L
+    \left(
+        R_{\mathrm{ESR}}
+        +\frac{1}{8f_sC_{\mathrm{out}}}
+    \right)
+    }
+    \label{eq:buck_esr_ripple}
+\end{equation}
+
+The expression represents the sum of the individual
+peak-to-peak contributions under the assumed
+current-waveform model.
+
+Since the capacitive and resistive voltage
+components do not necessarily attain their extrema
+simultaneously, their individual peak-to-peak
+magnitudes cannot generally be added to obtain an
+exact combined ripple magnitude.
+
+Furthermore, switching transients, capacitor
+equivalent series inductance, and circuit-layout
+parasitics are not represented by this approximation.
+
+
+\subsubsection{Ripple in DCM}
+
+In DCM, the inductor current contains a finite
+zero-current interval. During this interval,
+the output capacitor supplies the load current.
+
+The capacitor-current waveform therefore differs
+from its CCM counterpart, and
+\cref{eq:ccm-capacitive-ripple} cannot be applied
+directly.
+
+For a specified DCM current waveform, the capacitive
+ripple may be evaluated from
+
+\begin{equation}
+    v_C(t)-v_C(0)
+    =
+    \frac{1}{C_{\mathrm{out}}}
+    \int_0^t
+    \left[i_L(\tau)-i_{\mathrm{out}}(\tau)\right]
+    d\tau.
+    \label{eq:general-capacitive-ripple}
+\end{equation}
+
+The corresponding terminal-voltage waveform is
+obtained using \cref{eq:capacitor-terminal-voltage}.
+
+This formulation allows the ripple to be evaluated
+without imposing the CCM triangular-ripple formula
+on discontinuous-conduction operation.
+
+
+% ==================================================
+\subsection{Practical Nonidealities and Loss Models}
+\label{subsec:loss-modelling}
+% ==================================================
+
+The ideal buck-converter model assumes lossless switching
+devices and passive components. In practice, conduction
+losses, switching losses, and component parasitics modify
+the voltage-conversion ratio and limit the achievable
+efficiency.
+
+
+\subsubsection{Nonideal Steady-State Voltage Model}
+
+The primary conduction-related voltage drops arise
+from the PMOS on-state resistance
+$R_{\mathrm{DS(on)}}$, the Schottky diode forward drop
+$V_F$, and the inductor DC winding resistance
+$R_{\mathrm{DCR}}$.
+
+Under steady-state CCM operation, applying
+volt-second balance gives the approximate
+output-voltage relationship
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+V_{\mathrm{out}}\simeq {}&
+D V_{\mathrm{in}}
+-(1-D)V_F\\
+&-I_LR_{\mathrm{DCR}}
+-DI_LR_{\mathrm{DS(on)}}.
+\end{aligned}
+}
+\label{eq:buck_practical_voltage}
+\end{equation}
+
+Here, $I_L$ denotes the average inductor current,
+which equals the average output current in
+periodic steady state.
+
+The expression assumes approximately constant
+conduction parameters and neglects switching
+transitions.
+
+The required duty cycle is consequently
+
+\begin{equation}
+    D\simeq
+    \frac{
+        V_{\mathrm{out}}+V_F+I_LR_{\mathrm{DCR}}
+    }{
+        V_{\mathrm{in}}+V_F-I_LR_{\mathrm{DS(on)}}
+    }.
+    \label{eq:practical-duty-cycle}
+\end{equation}
+
+This relationship demonstrates that conduction-related
+voltage drops increase the duty cycle required to
+maintain the specified output voltage.
+
+
+\subsubsection{Conduction Losses}
+
+For approximately triangular current ripple in CCM,
+
+\begin{equation}
+    I_{L,\mathrm{rms}}^2
+    \approx
+    I_L^2+\frac{(\Delta I_L)^2}{12}.
+    \label{eq:inductor-rms-current}
+\end{equation}
+
+The corresponding conduction losses are
+
+\begin{align}
+P_{\mathrm{MOS,cond}}
+&\approx
+D I_{L,\mathrm{rms}}^2R_{\mathrm{DS(on)}},
+\\
+P_{\mathrm{diode}}
+&\approx
+(1-D)V_FI_L,
+\\
+P_{\mathrm{DCR}}
+&=
+I_{L,\mathrm{rms}}^2R_{\mathrm{DCR}}.
+\end{align}
+
+The capacitor ESR also introduces a power loss
+associated with the RMS capacitor current:
+
+\begin{equation}
+    P_{\mathrm{ESR}}
+    =
+    I_{C,\mathrm{rms}}^2R_{\mathrm{ESR}}.
+\end{equation}
+
+For the CCM triangular-ripple approximation,
+
+\begin{equation}
+    I_{C,\mathrm{rms}}
+    \approx
+    \frac{\Delta I_L}{\sqrt{12}}.
+\end{equation}
+
+These conduction-loss expressions are based on
+the assumed CCM current waveform. In DCM, the
+corresponding RMS currents and device-conduction
+intervals must be evaluated separately.
+
+
+\subsubsection{Switching and Gate-Drive Losses}
+
+During switching transitions, the PMOS simultaneously
+supports nonzero drain-source voltage and drain
+current.
+
+Assuming approximately linear voltage-current
+overlap during switching transitions, the associated
+power loss may be estimated as
+
+\begin{equation}
+    P_{\mathrm{sw}}
+    \approx
+    \frac{1}{2}
+    V_{\mathrm{in}}I_L(t_r+t_f)f_s,
+    \label{eq:buck_switching_loss}
+\end{equation}
+
+where $t_r$ and $t_f$ represent the effective
+voltage-current overlap intervals.
+
+This is a first-order estimate using the average
+inductor current as a representative switching
+current.
+
+Additionally, charging and discharging the MOSFET
+gate capacitance consumes power. A first-order
+estimate is
+
+\begin{equation}
+    P_{\mathrm{gate}}
+    \approx
+    Q_gV_{\mathrm{drive}}f_s,
+    \label{eq:gate-drive-loss}
+\end{equation}
+
+where $Q_g$ is the effective gate charge corresponding
+to the applied gate-voltage swing.
+
+These losses increase with switching frequency,
+illustrating the trade-off between reduced
+switching-current ripple and increased
+switching-related dissipation.
+
+The simplified loss models do not account for
+all semiconductor, magnetic, driver, and
+auxiliary-circuit losses.
+
+When comparing analytical loss estimates with
+supply-referenced efficiencies, the system
+boundaries established in
+\cref{subsec:system-boundary} must be respected.
+
+
+% ==================================================
+\subsection{Averaged Small-Signal Power-Stage Model}
+\label{subsec:small-signal-plant}
+% ==================================================
+
+For an ideal buck converter operating in CCM, the
+averaged power-stage equations are
+
+\begin{align}
+    L\frac{di_L}{dt}
+    &=d(t)v_{\mathrm{in}}(t)-v_{\mathrm{out}}(t),
+    \label{eq:averaged-inductor-dynamics}
+    \\
+    C\frac{dv_{\mathrm{out}}}{dt}
+    &=i_L(t)-\frac{v_{\mathrm{out}}(t)}{R_L},
+    \label{eq:averaged-capacitor-dynamics}
+\end{align}
+
+where $C=C_{\mathrm{out}}$, and the state variables
+represent averaged quantities on time scales
+longer than the switching period.
+
+Let the converter operate around the steady-state
+operating point
+
+\begin{equation}
+    \left(
+    I_L,V_{\mathrm{out}},V_{\mathrm{in}},D
+    \right).
+\end{equation}
+
+Introducing small perturbations,
+
+\begin{align}
+    i_L(t)&=I_L+\hat{i}_L(t),\\
+    v_{\mathrm{out}}(t)
+    &=V_{\mathrm{out}}+\hat{v}_{\mathrm{out}}(t),\\
+    v_{\mathrm{in}}(t)
+    &=V_{\mathrm{in}}+\hat{v}_{\mathrm{in}}(t),\\
+    d(t)&=D+\hat{d}(t).
+\end{align}
+
+Substituting into the averaged equations and
+neglecting products of perturbations gives
+
+\begin{align}
+    L\frac{d\hat{i}_L}{dt}
+    &=
+    V_{\mathrm{in}}\hat{d}
+    +D\hat{v}_{\mathrm{in}}
+    -\hat{v}_{\mathrm{out}},
+    \\
+    C\frac{d\hat{v}_{\mathrm{out}}}{dt}
+    &=
+    \hat{i}_L
+    -\frac{\hat{v}_{\mathrm{out}}}{R_L}.
+\end{align}
+
+Taking Laplace transforms with zero initial
+perturbations,
+
+\begin{align}
+    Ls\hat{i}_L(s)
+    &=
+    V_{\mathrm{in}}\hat{d}(s)
+    +D\hat{v}_{\mathrm{in}}(s)
+    -\hat{v}_{\mathrm{out}}(s),
+    \\
+    Cs\hat{v}_{\mathrm{out}}(s)
+    &=
+    \hat{i}_L(s)
+    -\frac{\hat{v}_{\mathrm{out}}(s)}{R_L}.
+\end{align}
+
+Eliminating the inductor-current perturbation,
+
+\begin{equation}
+\begin{aligned}
+    &\left(
+        LCs^2+\frac{L}{R_L}s+1
+    \right)\hat{v}_{\mathrm{out}}(s)\\
+    &\qquad =
+    V_{\mathrm{in}}\hat{d}(s)
+    +D\hat{v}_{\mathrm{in}}(s).
+\end{aligned}
+\end{equation}
+
+Setting the input-voltage perturbation to zero
+gives the control-to-output transfer function:
+
+\begin{equation}
+    \boxed{
+    G_{vd}(s)
+    =
+    \frac{\hat{v}_{\mathrm{out}}(s)}{\hat{d}(s)}
+    =
+    \frac{V_{\mathrm{in}}}
+    {LCs^2+\dfrac{L}{R_L}s+1}
+    }
+    \label{eq:buck_control_to_output}
+\end{equation}
+
+Similarly, for a fixed duty cycle, the
+input-to-output transfer function is
+
+\begin{equation}
+    G_{vg}(s)
+    =
+    \frac{\hat{v}_{\mathrm{out}}(s)}
+    {\hat{v}_{\mathrm{in}}(s)}
+    =
+    \frac{D}
+    {LCs^2+\dfrac{L}{R_L}s+1}.
+    \label{eq:buck-input-to-output}
+\end{equation}
+
+The denominator represents a second-order
+LC system with natural angular frequency
+
+\begin{equation}
+    \omega_0=\frac{1}{\sqrt{LC}},
+\end{equation}
+
+and damping ratio
+
+\begin{equation}
+    \zeta
+    =
+    \frac{1}{2R_L}\sqrt{\frac{L}{C}}.
+    \label{eq:plant-damping-ratio}
+\end{equation}
+
+For the nominal output-filter values,
+
+\begin{equation}
+    f_0
+    =
+    \frac{1}{2\pi\sqrt{LC}}
+    \approx\SI{591}{\hertz}.
+    \label{eq:buck_lc_resonance}
+\end{equation}
+
+The derived transfer functions describe an ideal
+averaged CCM power stage around a specified
+steady-state operating point.
+
+Inductor winding resistance, capacitor ESR,
+semiconductor nonidealities, switching delays,
+and control-voltage limiting are not included.
+
+The model is intended for frequencies sufficiently
+below the switching frequency and perturbations
+small enough that the converter remains in CCM.
+
+It provides the analytical foundation for the
+feedback and compensation design developed
+in subsequent sections.

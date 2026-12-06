@@ -1,0 +1,489 @@
+
+\section{System Architecture and Operating Principle}
+\label{sec:architecture}
+
+The converter is implemented using discrete semiconductor
+devices, analog control circuitry, and passive components.
+The overall architecture consists of a switching power
+stage, a voltage-reference network, a Type-III compensator,
+an active control-voltage limiter, a PWM generation circuit,
+and a complementary transistor-based gate driver.
+
+These subsystems collectively establish a closed-loop
+voltage-mode control architecture in which the output
+voltage is regulated by adjusting the conduction interval
+of the high-side PMOS switching device.
+
+The functional organization of the converter is illustrated
+in \cref{fig:architecture}.
+
+
+\begin{figure}[htbp]
+\centering
+
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+    >=stealth,
+    line width=0.8pt,
+    block/.style={
+        draw,
+        rectangle,
+        rounded corners=2pt,
+        minimum height=1.15cm,
+        align=center,
+        font=\small
+    },
+    signal/.style={
+        font=\small,
+        inner sep=2pt
+    }
+]
+
+% Summing junction
+\node[draw,circle,minimum size=0.7cm]
+(sum) at (0,0) {$\sum$};
+
+% Forward-path blocks
+
+\node[block,minimum width=2.4cm]
+(ctrl) at (3.15,0)
+{Error amplifier\\and compensator};
+
+\node[block,minimum width=1.9cm]
+(pwm) at (6.9,0)
+{PWM\\comparator};
+
+\node[block,minimum width=2.25cm]
+(driver) at (10.65,0)
+{PMOS\\gate driver};
+
+\node[block,minimum width=2.2cm]
+(plant) at (14.4,0)
+{Buck power stage\\and LC filter};
+
+% Reference input
+
+\draw[->]
+(-2.2,0) -- (sum.west)
+node[midway,above=4pt,signal]
+{$V_{\mathrm{ref}}$};
+
+% Summing junction polarity
+
+\node at (-0.48,0.38) {$+$};
+\node at (-0.48,-0.38) {$-$};
+
+% Forward signal connections
+
+\draw[->]
+(sum.east) -- (ctrl.west)
+node[midway,above=4pt,signal]
+{$e(t)$};
+
+\draw[->]
+(ctrl.east) -- (pwm.west)
+node[midway,above=4pt,signal]
+{$V_{\mathrm{ctrl}}$};
+
+\draw[->]
+(pwm.east) -- (driver.west)
+node[midway,above=4pt,signal]
+{$u_{\mathrm{PWM}}(t)$};
+
+\draw[->]
+(driver.east) -- (plant.west)
+node[midway,above=4pt,signal]
+{$v_G(t)$};
+
+\draw[->]
+(plant.east) -- (17.1,0)
+node[midway,above=4pt,signal]
+{$v_o(t)$};
+
+% Output feedback junction
+
+\fill (16.1,0) circle (2pt);
+
+% AFG ramp input
+
+\node[
+    draw,
+    rounded corners=2pt,
+    minimum width=2.1cm,
+    minimum height=0.8cm,
+    align=center,
+    font=\small
+]
+(afg) at (6.9,1.95)
+{AFG\\100 kHz ramp};
+
+\draw[->]
+(afg.south) -- (pwm.north);
+
+% Feedback network
+
+\node[
+    block,
+    minimum width=1.9cm,
+    minimum height=0.85cm
+]
+(beta) at (8.3,-2.35)
+{Feedback network\\$\beta$};
+
+% Output to feedback network
+
+\draw[->]
+(16.1,0) |- (beta.east);
+
+% Feedback to negative summing input
+
+\draw[->]
+(beta.west) -- (0,-2.35) -- (sum.south);
+
+% Feedback voltage label
+
+\node[signal,above=4pt]
+at (3.65,-2.35)
+{$v_{\mathrm{fb}}(t)=\beta v_o(t)$};
+
+\end{tikzpicture}%
+}
+
+\caption{Conceptual closed-loop architecture
+of the voltage-mode buck converter.
+The AFG provides the $100\,\mathrm{kHz}$
+switching ramp, while the feedback
+controller determines the PWM duty cycle.
+The gate-driver subsystem includes
+the comparator output interface
+and complementary-BJT driver.}
+\label{fig:architecture}
+
+\end{figure}
+
+For the implemented converter, direct output-voltage
+feedback is employed, corresponding to $\beta=1$.
+
+The control-voltage limiter is located between the
+compensator output and the PWM comparator. It is
+omitted from the conceptual block diagram for clarity
+and is described separately in the subsequent
+subsections.
+
+
+\subsection{Power-Conversion Stage}
+\label{subsec:power-stage-architecture}
+
+The converter employs an AO3401A high-side P-channel MOSFET,
+a 1N5819 Schottky freewheeling diode, an inductor, and an
+output capacitor bank.
+
+When the PMOS conducts, energy is transferred from the
+input supply to the output filter and load. When the PMOS
+turns off, the Schottky diode provides a freewheeling path
+for the inductor current while that current remains
+positive.
+
+The LC output filter attenuates the switching-frequency
+components of the power-stage waveform, producing a DC
+output with a superimposed voltage ripple.
+
+The nominal filter inductance is \SI{330}{\micro\henry},
+and the nominal output capacitance is
+\SI{220}{\micro\farad}. The output capacitor bank is
+implemented using ten \SI{22}{\micro\farad} capacitors
+connected in parallel.
+
+The analytical operating principles, conduction modes,
+and component-selection criteria are developed in the
+subsequent sections.
+
+
+\subsection{Voltage-Reference Network}
+\label{subsec:reference-architecture}
+
+The reference circuit employs a BZX55C5V1 Zener diode
+biased from the auxiliary \SI{12}{\volt} supply through
+a \SI{1.5}{\kilo\ohm} resistor.
+
+The Zener voltage serves as the primary reference from
+which two adjustable voltages are derived using resistive
+potential dividers:
+
+\begin{enumerate}
+    \item The regulation reference, $V_{\mathrm{REF}}$,
+    adjusted to a nominal value of \SI{1.2}{\volt}.
+
+    \item The limiter reference, $V_{\mathrm{LIMIT}}$,
+    adjusted to a nominal value of \SI{1}{\volt},
+    which determines the upper control-voltage threshold.
+\end{enumerate}
+
+The use of separate adjustable references allows the
+output-voltage setpoint and the control-voltage limiting
+threshold to be configured independently.
+
+
+\subsection{Feedback Controller and Control-Voltage Limiter}
+\label{subsec:controller-architecture}
+
+In open-loop operation, the output voltage depends on the
+applied duty cycle, input voltage, and load conditions.
+Consequently, a fixed duty cycle cannot maintain a
+constant output under external disturbances.
+
+Closed-loop regulation addresses this limitation by
+comparing the output voltage with a reference and adjusting
+the PWM duty cycle through negative feedback.
+
+The regulation error is defined as
+
+\begin{equation}
+    e(t)=V_{\mathrm{REF}}-v_{\mathrm{out}}(t).
+    \label{eq:voltage-error}
+\end{equation}
+
+One amplifier of the TS272 dual operational amplifier
+implements a Type-III compensation network, generating
+the uncompensated-by-limiter control signal
+$V_{\mathrm{CTRL,raw}}$.
+
+The second amplifier implements an active upper
+control-voltage limiter using a Schottky diode and a
+series resistor. This network is intended to constrain
+the PWM command during large disturbances or error-amplifier
+saturation.
+
+The resulting control voltage, $V_{\mathrm{CTRL}}$, is
+applied to the PWM comparator.
+
+When the output voltage decreases below its reference,
+the controller acts to increase the PWM conduction
+command. Conversely, when the output voltage rises,
+the controller acts to reduce the conduction command.
+
+This establishes the intended negative-feedback action.
+The frequency-dependent response and stability of the
+closed-loop system are examined separately through
+small-signal analysis.
+
+The control-voltage limiter constrains the duty-cycle
+command but does not provide direct inductor-current
+sensing or overcurrent protection.
+
+
+\subsection{PWM Generation and High-Side Gate Driving}
+\label{subsec:pwm-architecture}
+
+The PWM generation circuit employs a TLC372CP dual
+comparator driven by an externally generated rising
+sawtooth waveform of frequency \SI{100}{\kilo\hertz}.
+
+The ramp varies nominally between
+
+\begin{align}
+    V_{\mathrm{ramp,min}} &= \SI{0.2}{\volt},\\
+    V_{\mathrm{ramp,max}} &= \SI{1.2}{\volt}.
+\end{align}
+
+In the supplied simulation schematic, both comparator
+channels receive the control voltage at their
+non-inverting inputs and the ramp voltage at their
+inverting inputs.
+
+The open-drain comparator outputs are individually
+pulled up to the main input supply through
+\SI{5.6}{\kilo\ohm} resistors.
+
+A complementary transistor driver, consisting of a
+2N3904 NPN transistor and a 2N3906 PNP transistor,
+charges and discharges the PMOS gate.
+
+The ideal switching sequence is summarized in
+\cref{tab:switching-logic}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Ideal logical states of the PWM comparator
+    and complementary PMOS gate driver.}
+    \label{tab:switching-logic}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{@{}lccccc@{}}
+        \toprule
+        \textbf{Condition} &
+        \textbf{Comparator} &
+        \textbf{NPN} &
+        \textbf{PNP} &
+        \textbf{Gate} &
+        \textbf{PMOS} \\
+        \midrule
+        $V_{\mathrm{CTRL}}>V_{\mathrm{ramp}}$
+        & HIGH & ON & OFF & LOW & ON \\
+
+        $V_{\mathrm{CTRL}}<V_{\mathrm{ramp}}$
+        & LOW & OFF & ON & HIGH & OFF \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Since the PMOS source is connected to the main input
+supply, its gate-to-source voltage is
+
+\begin{equation}
+    V_{\mathrm{GS}}=V_G-\Vin.
+    \label{eq:pmos-gate-source}
+\end{equation}
+
+The gate driver pulls the gate towards ground to turn
+the PMOS on and towards the source voltage to turn it
+off. This arrangement permits high-side switching without
+a bootstrap supply.
+
+For an ideal linear sawtooth waveform, the commanded
+PMOS conduction duty cycle is
+
+\begin{equation}
+    D_{\mathrm{cmd}}
+    =
+    \begin{cases}
+        0,
+        & V_{\mathrm{CTRL}}\leq V_{\mathrm{ramp,min}},
+        \\[5pt]
+        \dfrac{
+            V_{\mathrm{CTRL}}-V_{\mathrm{ramp,min}}
+        }{
+            V_{\mathrm{ramp,max}}-V_{\mathrm{ramp,min}}
+        },
+        & V_{\mathrm{ramp,min}}<V_{\mathrm{CTRL}}
+          <V_{\mathrm{ramp,max}},
+        \\[8pt]
+        1,
+        & V_{\mathrm{CTRL}}\geq V_{\mathrm{ramp,max}}.
+    \end{cases}
+    \label{eq:commanded-duty-cycle}
+\end{equation}
+
+The commanded duty cycle must be distinguished from the
+actual PMOS conduction duty cycle, which is affected by
+comparator propagation delays, transistor switching
+behaviour, and finite MOSFET gate-transition times.
+
+
+\subsection{Power Supplies and External Signal Generation}
+\label{subsec:supply-architecture}
+
+The converter employs two DC supply domains with a common
+ground reference.
+
+The main input supply, operating between
+\SIrange{3}{5}{\volt}, provides energy to the power
+stage and establishes the voltage levels used by the
+comparator output interface and complementary gate driver.
+
+The auxiliary \SI{12}{\volt} supply powers the
+voltage-reference network, operational amplifiers,
+and comparator circuitry.
+
+The switching ramp is provided externally by a laboratory
+function generator during experimental characterization.
+
+Consequently, the prototype represents a discrete
+converter with external control-support circuitry rather
+than a fully self-contained voltage regulator.
+
+The distinction between the main and auxiliary power
+supplies establishes the power-accounting boundaries
+introduced in \cref{subsec:system-boundary}.
+
+
+\subsection{Complete Circuit Implementation}
+\label{subsec:complete-circuit}
+
+The complete LTspice circuit corresponding to the
+closed-loop converter architecture is presented in
+\cref{fig:cir_sch}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]
+        {figures/schematics/converter-schematic.png}
+    \caption{LTspice implementation of the closed-loop
+    PMOS buck converter, including input decoupling,
+    the switching power stage, reference network,
+    Type-III compensator, control-voltage limiter,
+    PWM comparator, and complementary gate driver.}
+    \label{fig:cir_sch}
+\end{figure}
+
+The experimental implementation follows the same
+functional architecture using available discrete
+components and practical series and parallel
+combinations of standard component values.
+
+Differences between the simulation configuration and
+the experimental implementation are identified
+where relevant in the subsequent design and
+characterization sections.
+
+
+\subsection{Implementation Considerations and Design Evolution}
+\label{subsec:design-evolution}
+
+Practical component availability and nonideal electrical
+characteristics influence the implementation of the
+converter.
+
+The selected \SI{330}{\micro\henry} inductor exhibited
+a measured DC winding resistance of approximately
+\SI{4.2}{\ohm}. This resistance introduces additional
+conduction losses and increases the duty cycle required
+to maintain the desired output voltage.
+
+The parallel output capacitor arrangement provides the
+nominal required capacitance while distributing ripple
+current among the individual capacitors and potentially
+reducing the equivalent series resistance.
+
+Similarly, the Type-III compensation network is
+constructed using suitable series and parallel
+combinations of available resistor and capacitor values.
+
+The resulting equivalent component values and their
+effects on converter performance are examined in
+the subsequent design sections.
+
+The archived \SI{22}{\ohm} efficiency simulation uses
+ a limiter reference of \SI{0.75}{\volt},
+corresponding to an ideal maximum commanded duty cycle
+of $55\%$.
+
+In the implemented converter, the limiter reference
+was adjusted to \SI{1}{\volt}. For the nominal PWM
+ramp amplitude and offset, this corresponds to an
+ideal maximum commanded duty cycle of
+
+\begin{equation}
+    D_{\max}
+    =
+    \frac{
+        V_{\mathrm{LIMIT}}-V_{\mathrm{ramp,min}}
+    }{
+        V_{\mathrm{ramp,max}}-V_{\mathrm{ramp,min}}
+    }
+    =
+    \frac{1.0-0.2}{1.2-0.2}
+    =
+    0.8.
+    \label{eq:maximum-duty-cycle}
+\end{equation}
+
+The revised limiter setting provides a wider available
+duty-cycle range, accommodating the increased duty-cycle
+requirements associated with practical power-stage losses.
+
+The actual limiting voltage and maximum PMOS conduction
+interval may differ from their ideal values due to
+circuit nonidealities.
+
+A dedicated RC soft-start/reset network was investigated during development but omitted from the final hardware. The physical clamp characteristic was not independently measured.

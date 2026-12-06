@@ -1,0 +1,51 @@
+LTspice 26.0.2 for Windows
+Circuit: <repo>\tests\ts272\01_dc_tracking.cir
+Start Time: Sun Dec  6 13:16:05 2026
+solver = Normal
+Maximum thread count: 16
+tnom = 27
+temp = 27
+method = trap
+.step rload=1000
+.step rload=2200
+.step rload=5100
+.step rload=10000
+.step rload=100000
+Total elapsed time: 0.114 seconds.
+
+Files loaded:
+<repo>\tests\ts272\01_dc_tracking.cir
+<repo>\models\vendor\ts27x_family.lib
+
+
+Measurement: vout_load
+  step	V(OUT1) 	at
+     1	0.500377357006	0.5
+     2	0.50037753582	0.5
+     3	0.500377655029	0.5
+     4	0.500377655029	0.5
+     5	0.500377714634	0.5
+
+Measurement: iout_load
+  step	I(RL1) 	at
+     1	0.000500377384014	0.5
+     2	0.000227444339544	0.5
+     3	9.81132616289e-05	0.5
+     4	5.00377682329e-05	0.5
+     5	5.00377700519e-06	0.5
+
+Measurement: tracking_error
+  step	VOUT_LOAD-0.5
+     1	0.000377357006073
+     2	0.000377535820007
+     3	0.000377655029297
+     4	0.000377655029297
+     5	0.000377714633942
+
+Measurement: vout_b
+  step	V(OUT2) 	at
+     1	0.500377655029	0.5
+     2	0.500377655029	0.5
+     3	0.500377655029	0.5
+     4	0.500377655029	0.5
+     5	0.500377655029	0.5

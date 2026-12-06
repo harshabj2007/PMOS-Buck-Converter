@@ -1,0 +1,118 @@
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+A closed-loop PMOS-based asynchronous buck
+DC--DC converter was designed, simulated,
+and experimentally implemented to regulate
+an input voltage of \SIrange{3}{5}{\volt}
+to a nominal output of \SI{1.2}{\volt}
+at a switching frequency of approximately
+\SI{100}{\kilo\hertz}.
+
+The investigation combined analytical modelling,
+practical component selection, analog PWM
+generation, Type-III feedback compensation,
+LTspice simulation, and experimental
+characterization.
+
+The implemented converter demonstrated effective
+steady-state DC voltage regulation at the
+investigated operating points.
+
+At a constant load resistance of \SI{22}{\ohm},
+the experimental output voltage was recorded
+as \SI{1.200}{\volt} throughout the input-voltage
+sweep.
+
+During load characterization, the experimental
+output voltage remained between
+\SI{1.199}{\volt} and \SI{1.202}{\volt}.
+
+The feedback controller automatically adjusted
+the switching duty cycle in response to variations
+in input voltage and load demand, consistent
+with the expected behaviour of the buck converter.
+
+The simulated inductor-current waveforms
+established continuous and discontinuous
+conduction at the corresponding investigated
+operating points.
+
+The experimental switching-node observations
+were consistent with these conduction-mode
+predictions, although direct experimental
+inductor-current measurements were unavailable.
+
+At a load resistance of \SI{22}{\ohm},
+the experimental power-stage efficiency
+decreased from $68.18\%$ at an input voltage
+of \SI{3}{\volt} to $56.92\%$ at
+\SI{5}{\volt}.
+
+The corresponding simulated efficiencies were
+$71.22\%$ and $58.55\%$, respectively.
+
+The simulation and experimental results therefore
+exhibited the same decreasing efficiency trend,
+with differences attributable to a combination
+of practical losses, model approximations, and
+measurement limitations that were not separately
+quantified.
+
+Although switching regulation demonstrated an
+efficiency advantage over the previously
+implemented linear regulator, the comparison
+was conducted under different load conditions.
+
+Furthermore, the auxiliary control-circuit
+power consumption of approximately
+\SI{96}{\milli\watt} substantially reduced
+the reported overall prototype efficiency,
+which ranged from $34.09\%$ to $31.02\%$
+over the investigated input-voltage range.
+
+The original peak-to-peak output-voltage ripple
+specification of \SI{1.2}{\milli\volt}
+was not achieved.
+
+The analytical and experimental investigations
+identified passive-component parasitics,
+particularly the measured inductor winding
+resistance and the inferred capacitor-bank ESR,
+as important limitations of the practical
+implementation.
+
+The ripple measurements additionally remained
+subject to oscilloscope background noise,
+switching interference, and limitations of the
+approximate background-subtraction procedure.
+
+The ideal averaged CCM model provided an
+analytical foundation for the Type-III
+compensation design.
+
+However, comprehensive verification of the
+practical converter's frequency-domain stability
+margins and large-signal dynamic behaviour
+throughout its operating envelope remains
+incomplete.
+
+Overall, the investigation establishes a
+functioning feedback-controlled switching
+voltage regulator while demonstrating the
+engineering trade-offs between voltage
+regulation, power-conversion efficiency,
+component parasitics, output ripple,
+control-circuit complexity, and measurement
+accuracy.
+
+A subsequent hardware revision should prioritize
+lower-loss passive components, reduced auxiliary
+power consumption, improved physical layout,
+and more comprehensive stability and measurement
+validation.
+
+These findings provide a technical foundation
+for further development of efficient and
+self-contained switching voltage regulators.

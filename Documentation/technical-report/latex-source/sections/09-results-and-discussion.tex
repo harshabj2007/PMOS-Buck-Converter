@@ -1,0 +1,1729 @@
+
+\section{Results and Discussion}
+\label{sec:results}
+
+The analytical predictions, LTspice simulation results,
+and experimental measurements are compared in this
+section to evaluate the performance of the developed
+PMOS buck DC--DC converter.
+
+The investigation addresses PWM generation, open-loop
+operation, closed-loop voltage regulation, conduction-mode
+transitions, output-voltage ripple, and power-conversion
+efficiency.
+
+Particular attention is given to discrepancies between
+theoretical, simulated, and experimental behaviour,
+together with the limitations of the component models
+and measurement procedures.
+
+The numerical results presented in this section correspond
+to the documented characterization configurations.
+The distinction between directly measured quantities,
+derived estimates, and analytical predictions is maintained
+throughout the discussion.
+
+
+% ==================================================
+\subsection{PWM Characterization}
+\label{subsec:results-pwm}
+% ==================================================
+
+The experimental PWM characterization results,
+obtained using the procedure described in
+\cref{subsec:experimental-pwm}, are summarized in
+\cref{tab:practical_pwm}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Experimental PWM characterization at
+    a nominal switching frequency of
+    \SI{100}{\kilo\hertz}.}
+    \label{tab:practical_pwm}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{@{}cccc@{}}
+        \toprule
+        $V_{\mathrm{CTRL}}$ (V) &
+        $D_{\mathrm{ideal}}$ (\%) &
+        $D_{\mathrm{meas}}^{-}$ (\%) &
+        Error (pp) \\
+        \midrule
+        0.50 & 30.00 & 28.08 & -1.92 \\
+        0.60 & 40.00 & 38.52 & -1.48 \\
+        0.70 & 50.00 & 48.72 & -1.28 \\
+        0.80 & 60.00 & 58.88 & -1.12 \\
+        0.90 & 70.00 & 68.98 & -1.02 \\
+        1.00 & 80.00 & 78.96 & -1.04 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The recorded CH1 negative-pulse duty cycle increases
+approximately linearly with the applied control
+voltage, consistent with the expected PWM
+modulation characteristic.
+
+The measured values are consistently lower than
+the ideal commanded duty-cycle values, with
+differences ranging from 1.02 to 1.92 percentage
+points.
+
+Possible contributors include comparator propagation
+delays, finite waveform transition times, ramp
+nonidealities, and oscilloscope duty-cycle measurement
+thresholds.
+
+The switching frequency remains approximately
+\SI{100}{\kilo\hertz} throughout the investigation.
+
+Although the measured trend is consistent with
+voltage-controlled PWM generation, the negative-pulse
+duty cycle must be interpreted with respect to the
+actual measurement node and signal polarity.
+
+The archived captures do not independently identify the CH1 circuit node.
+
+The results demonstrate an approximately linear
+modulation characteristic over the investigated
+control-voltage range.
+
+
+% ==================================================
+\subsection{Open-Loop Power-Stage Operation}
+\label{subsec:results-open-loop}
+% ==================================================
+
+The open-loop converter is characterized at a
+constant load resistance of \SI{22}{\ohm}, with
+the PWM control voltage adjusted manually to
+obtain an output close to \SI{1.2}{\volt}.
+
+The experimental results and corresponding analytical
+duty-cycle estimates are summarized in
+\cref{tab:practical_open_loop}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Experimental open-loop operation and
+    approximate analytical duty-cycle predictions
+    at $R_L=\SI{22}{\ohm}$.}
+    \label{tab:practical_open_loop}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}ccccc@{}}
+        \toprule
+        $\Vin$ (V) &
+        $V_{\mathrm{CTRL}}$ (V) &
+        $D_{\mathrm{SW}}$ (\%) &
+        $D_{\mathrm{est}}$ (\%) &
+        $\Vout$ (V) \\
+        \midrule
+        3.0 & 0.72 & 52.41 & 52.40 & 1.200 \\
+        4.0 & 0.59 & 40.51 & 40.52 & 1.211 \\
+        5.0 & 0.51 & 32.52 & 32.47 & 1.193 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The analytical estimates are obtained from the
+approximate practical CCM conversion relationship
+in \cref{eq:practical-duty-cycle}, neglecting
+the PMOS on-state resistance:
+
+\begin{equation}
+    D_{\mathrm{est}}
+    \approx
+    \frac{
+        V_{\mathrm{out}}+V_F+
+        I_{\mathrm{out}}R_{\mathrm{DCR}}
+    }{
+        V_{\mathrm{in}}+V_F
+    }.
+\end{equation}
+
+The calculation employs the measured inductor
+winding resistance of \SI{4.2}{\ohm},
+an illustrative diode forward drop of
+\SI{0.3}{\volt}, and the output current
+estimated from the measured output voltage.
+
+The measured switching-node duty cycle decreases
+from $52.41\%$ at \SI{3}{\volt} to $32.52\%$
+at \SI{5}{\volt}.
+
+The approximate analytical estimates are in close
+agreement with the measured switching-node duty
+cycles at the investigated operating points.
+
+This agreement illustrates the importance of
+including the inductor winding resistance and
+diode forward-voltage drop in the steady-state
+conversion model.
+
+However, the diode forward voltage is an assumed
+representative value, and the agreement does not
+constitute independent verification of each
+individual conduction-loss parameter.
+
+Since the control voltage is manually adjusted,
+the open-loop converter cannot automatically
+compensate for changes in input voltage or
+load conditions.
+
+This motivates the implementation of closed-loop
+voltage regulation.
+
+
+% ==================================================
+\subsection{Closed-Loop Line Regulation}
+\label{subsec:results-line-regulation}
+% ==================================================
+
+The simulated and experimental line-regulation
+results are compared in
+\cref{tab:combined-line-regulation}.
+
+The load resistance is maintained at
+\SI{22}{\ohm} throughout the investigation.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of simulated and experimental
+    closed-loop line-regulation results at
+    $R_L=\SI{22}{\ohm}$.}
+    \label{tab:combined-line-regulation}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}c ccc ccc c@{}}
+        \toprule
+        & \multicolumn{3}{c}{\textbf{Simulation}}
+        & \multicolumn{3}{c}{\textbf{Experiment}}
+        & \\
+
+        \cmidrule(lr){2-4}
+        \cmidrule(lr){5-7}
+
+        $\Vin$ &
+        $\Vout$ &
+        $V_{\mathrm{CTRL}}$ &
+        $D_{\mathrm{SW}}$ &
+        $\Vout$ &
+        $V_{\mathrm{CTRL}}$ &
+        $D_{\mathrm{SW}}$ &
+        $\fsw$ \\
+
+        (V) & (V) & (V) & (\%) &
+        (V) & (V) & (\%) & (kHz) \\
+
+        \midrule
+
+        3.0 & 1.200373 & 0.681180 & 52.32
+            & 1.200 & 0.733 & 52.44 & 99.59 \\
+
+        3.5 & 1.200380 & 0.587446 & 45.35
+            & 1.200 & 0.658 & 45.66 & 99.94 \\
+
+        4.0 & 1.200384 & 0.514521 & 40.03
+            & 1.200 & 0.596 & 40.37 & 100.00 \\
+
+        4.5 & 1.200389 & 0.456505 & 35.82
+            & 1.200 & 0.543 & 36.18 & 99.87 \\
+
+        5.0 & 1.200393 & 0.409114 & 32.41
+            & 1.200 & 0.504 & 32.85 & 100.10 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\subsubsection{Output-Voltage Regulation}
+
+The simulated average output voltage remains close
+to the nominal \SI{1.2}{\volt} reference throughout
+the investigated input-voltage range.
+
+Using the unrounded simulation endpoint values
+and the definition in \cref{eq:line-regulation},
+
+\begin{equation}
+\begin{aligned}
+    \mathcal{R}_{\mathrm{line,sim}}
+    &=
+    \frac{1.20039346-1.20037314}{5-3}
+    \times10^3
+    \\
+    &\approx
+    \boxed{\SI{0.0102}{\milli\volt\per\volt}}.
+\end{aligned}
+\end{equation}
+
+The experimental output voltage is recorded as
+\SI{1.200}{\volt} at all five input-voltage
+conditions.
+
+Consequently, the recorded endpoint line-regulation
+value is
+
+\begin{equation}
+    \mathcal{R}_{\mathrm{line,exp}}
+    =
+    \frac{1.200-1.200}{5-3}\times10^3
+    =
+    \SI{0}{\milli\volt\per\volt}.
+\end{equation}
+
+This result indicates that no output-voltage
+variation was resolved at the recorded
+\SI{1}{\milli\volt} resolution.
+
+It should not be interpreted as physically exact
+zero line regulation or as evidence that the
+experimental converter exhibits better line
+regulation than the simulation.
+
+The two sets of results are reported at different
+numerical resolutions.
+
+
+\subsubsection{Control-Voltage and Duty-Cycle Adjustment}
+
+Both simulation and experiment demonstrate a
+decrease in switching duty cycle as the input
+voltage increases.
+
+The simulated switching-node duty cycle decreases
+from $52.32\%$ to $32.41\%$, while the experimental
+value decreases from $52.44\%$ to $32.85\%$.
+
+This behaviour is consistent with the theoretical
+buck-converter relationship, according to which
+a higher input voltage requires a smaller
+conduction duty cycle to maintain the desired
+output voltage.
+
+Although the switching-node duty cycles agree
+closely, the recorded experimental control
+voltages are higher than their simulated
+counterparts at all five operating points.
+
+This discrepancy indicates differences in the
+effective control-voltage-to-switching-duty
+relationship between the simulation and the
+physical implementation.
+
+Possible contributors include ramp amplitude
+and offset variations, comparator nonidealities,
+measurement definitions, and differences in
+the implemented control circuitry.
+
+The available measurements do not independently
+resolve these contributions.
+
+The experimentally measured switching frequency
+ranges from \SI{99.59}{\kilo\hertz} to
+\SI{100.10}{\kilo\hertz}, consistent with
+approximately fixed-frequency PWM operation.
+
+Overall, the results demonstrate effective
+closed-loop DC voltage regulation at the
+investigated input-voltage conditions.
+
+
+% ==================================================
+\subsection{Closed-Loop Load Regulation}
+\label{subsec:results-load-regulation}
+% ==================================================
+
+The load-regulation investigation compares
+converter behaviour at input voltages of
+\SI{3}{\volt} and \SI{5}{\volt}, using
+load resistances ranging from \SI{120}{\ohm}
+to \SI{12}{\ohm}.
+
+The combined simulation and experimental
+results are presented in
+\cref{tab:combined-load-regulation}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of simulated and experimental
+    closed-loop load-regulation results.}
+    \label{tab:combined-load-regulation}
+    \small
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}cc ccc ccc c@{}}
+        \toprule
+
+        & & \multicolumn{3}{c}{\textbf{Simulation}}
+        & \multicolumn{3}{c}{\textbf{Experiment}}
+        & \\
+
+        \cmidrule(lr){3-5}
+        \cmidrule(lr){6-8}
+
+        $\Vin$ &
+        $\RL$ &
+        $\Vout$ &
+        $V_{\mathrm{CTRL}}$ &
+        $D_{\mathrm{SW}}$ &
+        $\Vout$ &
+        $V_{\mathrm{CTRL}}$ &
+        $D_{\mathrm{SW}}$ &
+        Mode \\
+
+        (V) & ($\Omega$) &
+        (V) & (V) & (\%) &
+        (V) & (V) & (\%) & \\
+
+        \midrule
+
+        3 & 120 & 1.203422 & 0.5753 & 45.18
+                & 1.202 & 0.614 & 42.53 & DCM \\
+
+        3 & 47  & 1.200376 & 0.6337 & 48.09
+                & 1.202 & 0.688 & 48.71 & CCM \\
+
+        3 & 22  & 1.200372 & 0.6812 & 52.32
+                & 1.200 & 0.733 & 52.44 & CCM \\
+
+        3 & 12  & 1.197574 & 0.7504 & 58.42
+                & 1.199 & 0.814 & 58.43 & CCM \\
+
+        \midrule
+
+        5 & 120 & 1.199583 & 0.3265 & 23.51
+                & 1.202 & 0.378 & 22.99 & DCM \\
+
+        5 & 47  & 1.200399 & 0.3813 & 29.66
+                & 1.201 & 0.464 & 30.22 & CCM \\
+
+        5 & 22  & 1.200392 & 0.4091 & 32.41
+                & 1.200 & 0.504 & 32.85 & CCM \\
+
+        5 & 12  & 1.200389 & 0.4503 & 36.35
+                & 1.200 & 0.564 & 36.36 & CCM \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{3pt}
+
+    \parbox{\linewidth}{\footnotesize
+    Experimental conduction-mode classification
+    is inferred from switching-node waveforms.
+    Simulated and experimental control voltages
+    are retained as originally recorded.}
+\end{table}
+
+
+\subsubsection{Output-Voltage Variation}
+
+At an input voltage of \SI{3}{\volt},
+the simulated average output voltage decreases
+from \SI{1.203422}{\volt} at \SI{120}{\ohm}
+to \SI{1.197574}{\volt} at \SI{12}{\ohm}.
+
+The corresponding endpoint voltage difference is
+
+\begin{equation}
+    \left|\Delta V_{\mathrm{out,sim}}\right|
+    =
+    \SI{5.848}{\milli\volt}.
+\end{equation}
+
+At the same input voltage, the experimental
+output voltage decreases from
+\SI{1.202}{\volt} to \SI{1.199}{\volt},
+giving an endpoint difference of
+\SI{3}{\milli\volt}.
+
+At an input voltage of \SI{5}{\volt},
+the simulated and experimental endpoint
+voltage differences are
+\SI{0.806}{\milli\volt} and
+\SI{2}{\milli\volt}, respectively.
+
+These quantities characterize the change
+between the lightest and heaviest tested
+loads rather than the conventional
+no-load-to-full-load regulation.
+
+Using the load-regulation definition in
+\cref{eq:experimental-load-regulation},
+the resulting endpoint voltage-current
+slopes are summarized in
+\cref{tab:load-regulation-comparison}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of endpoint load-regulation
+    magnitudes over the investigated load range.}
+    \label{tab:load-regulation-comparison}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+
+    \begin{tabular}{@{}ccc@{}}
+        \toprule
+        $\Vin$ (V) &
+        Simulation (mV/A) &
+        Experiment (mV/A) \\
+        \midrule
+        3 & 65.14 & 33.37 \\
+        5 & 8.95  & 22.23 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+At \SI{3}{\volt}, the larger simulated
+voltage deviation is associated with the
+demanding high-load operating condition.
+
+At \SI{5}{\volt}, the simulated output voltage
+increases slightly between the light-load
+and full-load endpoints, whereas the
+experimental voltage decreases.
+
+Consequently, the reported load-regulation
+values describe the magnitudes of the
+endpoint voltage-current slopes rather than
+identical signed regulation characteristics.
+
+Differences in circuit configurations,
+component parameters, and measurement
+resolution limit the precision of the
+quantitative comparison.
+
+
+\subsubsection{Duty-Cycle Variation with Load}
+
+As the load resistance decreases, both
+simulation and experiment exhibit an
+increase in switching duty cycle.
+
+At \SI{3}{\volt}, the experimentally measured
+duty cycle increases from $42.53\%$ at
+\SI{120}{\ohm} to $58.43\%$ at
+\SI{12}{\ohm}.
+
+At \SI{5}{\volt}, the corresponding duty
+cycle increases from $22.99\%$ to $36.36\%$.
+
+The feedback controller therefore adjusts
+the conduction interval in response to
+increased load demand and practical
+power-stage voltage drops.
+
+At the maximum-load, minimum-input-voltage
+condition, the experimentally recorded
+control voltage is \SI{0.814}{\volt}.
+
+This value is consistent with the implemented
+limiter reference of \SI{1}{\volt}.
+
+The corresponding historical simulation
+records a control voltage of
+\SI{0.7504}{\volt}.
+
+The difference must be interpreted with
+respect to the limiter settings and effective
+modulation characteristics of the respective
+configurations.
+
+The archived \SI{22}{\ohm} efficiency sweep confirms a simulated reference of \SI{0.75000}{\volt}, corresponding to a $55\%$ ideal commanded duty ceiling. The physical reference corresponds to $80\%$. The archived sweep is not the \SI{12}{\ohm} run, so it cannot establish the cause of the historical voltage droop. The physical clamp was not independently characterized.
+
+
+% ==================================================
+\subsection{Conduction-Mode Characterization}
+\label{subsec:results-conduction-modes}
+% ==================================================
+
+The theoretical conduction-mode analysis in
+\cref{subsec:conduction-modes} predicts CCM
+at the higher load currents and DCM under
+sufficiently light loading.
+
+The simulated inductor-current waveforms at
+an input voltage of \SI{5}{\volt} are shown
+in \cref{fig:sim_load_inductor}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/simulation/inductor-current.png}
+
+    \caption{Simulated inductor-current waveforms at
+    $V_{\mathrm{in}}=\SI{5}{\volt}$ for
+    $R_L=\SI{12}{\ohm}$ and
+    $R_L=\SI{120}{\ohm}$, illustrating continuous
+    and discontinuous conduction.}
+
+    \label{fig:sim_load_inductor}
+\end{figure}
+
+At a load resistance of \SI{12}{\ohm},
+the average load current is approximately
+\SI{100}{\milli\ampere}.
+
+The simulated inductor current ranges from
+approximately \SI{81.69}{\milli\ampere}
+to \SI{118.51}{\milli\ampere},
+giving a peak-to-peak current ripple of
+
+\begin{equation}
+\begin{aligned}
+    \Delta I_{L,\mathrm{sim}}
+    &=118.51-81.69\\
+    &=\SI{36.82}{\milli\ampere}.
+\end{aligned}
+\end{equation}
+
+The current remains positive throughout
+the switching period, establishing CCM
+operation in the simulation.
+
+The simplified analytical current-ripple
+estimate in \cref{tab:conduction-boundary}
+is approximately \SI{32.6}{\milli\ampere}
+at the same nominal input voltage.
+
+The discrepancy reflects the limitations
+of the simplified model, which neglects
+series conduction resistances and detailed
+switching behaviour.
+
+At a load resistance of \SI{120}{\ohm},
+the average load current decreases to
+approximately \SI{10}{\milli\ampere}.
+
+The simulated inductor current approaches
+zero and exhibits a near-zero-current
+interval, consistent with DCM.
+
+Small negative current excursions of
+approximately \SI{1}{\milli\ampere}
+are present in the simulated waveform
+and may be associated with parasitic
+ringing or device-model behaviour.
+
+
+\subsubsection{Switching-Node Characteristics}
+
+The corresponding simulated switching-node
+waveforms are shown in
+\cref{fig:sim_load_switching}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/simulation/switching-node.png}
+
+    \caption{Simulated switching-node waveforms at
+    $V_{\mathrm{in}}=\SI{5}{\volt}$ under
+    continuous and discontinuous conduction.}
+
+    \label{fig:sim_load_switching}
+\end{figure}
+
+In CCM, the switching node alternates
+primarily between the input-voltage level
+during PMOS conduction and the negative
+freewheeling diode voltage during the OFF
+interval.
+
+In DCM, an additional interval appears
+after the inductor current reaches zero.
+
+During this interval, the freewheeling
+diode no longer clamps the switching
+node, allowing parasitic oscillations
+to occur.
+
+Representative experimental switching-node
+waveforms are presented in
+\cref{fig:experimental-conduction-modes}.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+        {figures/experimental/switching-ccm.PNG}
+        \caption{$R_L=\SI{12}{\ohm}$ (CCM)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]
+        {figures/experimental/switching-dcm.PNG}
+        \caption{$R_L=\SI{120}{\ohm}$ (DCM)}
+    \end{subfigure}
+
+    \caption{Experimental switching-node waveforms
+    at $V_{\mathrm{in}}=\SI{5}{\volt}$,
+    illustrating behaviour consistent with
+    continuous and discontinuous conduction.}
+
+    \label{fig:experimental-conduction-modes}
+\end{figure}
+
+The experimental switching-node characteristics
+are consistent with DCM at \SI{120}{\ohm}
+and CCM at the heavier investigated loads.
+
+Since direct experimental inductor-current
+measurements are unavailable, the physical
+conduction-mode classification remains an
+indirect inference supported by the
+theoretical and simulated results.
+
+
+% ==================================================
+\subsection{Output-Voltage Ripple}
+\label{subsec:results-ripple}
+% ==================================================
+
+The simulated output ripple, direct experimental
+measurements, shorted-probe background measurements,
+and approximate background-subtracted residuals
+are compared in \cref{tab:combined-ripple-results}.
+
+The experimental acquisition and processing
+limitations are described in
+\cref{subsec:experimental-ripple}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of simulated and experimental
+    peak-to-peak output-voltage ripple.}
+    \label{tab:combined-ripple-results}
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}ccccccc@{}}
+        \toprule
+
+        & & & &
+        \multicolumn{3}{c}{\textbf{Experiment}} \\
+
+        \cmidrule(lr){5-7}
+
+        $\Vin$ &
+        $\RL$ &
+        Mode &
+        Sim. &
+        Direct &
+        Background &
+        Residual \\
+
+        (V) & ($\Omega$) & &
+        (mV) & (mV) & (mV) & (mV) \\
+
+        \midrule
+
+        3 & 12  & CCM & 5.669 & 6.895 & 3.502 & 5.870 \\
+        5 & 12  & CCM & 8.666 & 9.844 & 3.761 & 9.123 \\
+        3 & 120 & DCM & 6.332 & 5.347 & 1.381 & 4.956 \\
+        5 & 120 & DCM & 6.441 & 6.497 & 2.052 & 5.453 \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{3pt}
+
+    \parbox{\linewidth}{\footnotesize
+    All ripple quantities are peak-to-peak values.
+    The experimental residual is an approximate
+    waveform-subtraction result rather than a
+    calibrated noise-free measurement.}
+\end{table}
+
+The experimental entries use the full-record reanalysis of 2,000 samples per acquisition. At \SI{120}{\ohm}, the probe-role assignments are inferred; the calculated magnitudes are conditional on those assignments. The original light-load values are retained in \cref{tab:historical-light-ripple} for traceability. Restricting the record to 0--20~$\mu$s reproduces the historical \SI{3}{\volt} values but not the historical \SI{5}{\volt} values; the latter processing window is unresolved.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical versus full-record light-load ripple (direct/background/residual, mV peak-to-peak).}
+\label{tab:historical-light-ripple}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Input at 120 $\Omega$ & Historical & Full record \\
+\midrule
+3 V & 5.247 / 1.355 / 4.734 & 5.347 / 1.381 / 4.956 \\
+5 V & 6.414 / 1.945 / 5.263 & 6.497 / 2.052 / 5.453 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsubsection{Ripple in Continuous Conduction Mode}
+
+At a load resistance of \SI{12}{\ohm},
+the simulated output ripple increases
+from \SI{5.669}{\milli\volt} at
+\SI{3}{\volt} input to
+\SI{8.666}{\milli\volt} at
+\SI{5}{\volt} input.
+
+The corresponding simulated waveforms
+are shown in \cref{fig:sim_ripple_ccm}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/simulation/ripple-ccm.png}
+
+    \caption{Simulated output-voltage ripple in CCM
+    at $R_L=\SI{12}{\ohm}$ for input voltages of
+    \SI{3}{\volt} and \SI{5}{\volt}.}
+
+    \label{fig:sim_ripple_ccm}
+\end{figure}
+
+The experimentally recorded direct ripple
+increases from \SI{6.895}{\milli\volt}
+to \SI{9.844}{\milli\volt}, while the
+approximate residual increases from
+\SI{5.870}{\milli\volt} to
+\SI{9.123}{\milli\volt}.
+
+A representative experimental ripple
+analysis at \SI{5}{\volt} input is
+shown in \cref{fig:practical_ripple_ccm5}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/experimental/ripple-ccm.png}
+
+    \caption{Experimental output-ripple analysis at
+    $V_{\mathrm{in}}=\SI{5}{\volt}$ and
+    $R_L=\SI{12}{\ohm}$, showing the recorded
+    output-probe waveform, background waveform,
+    and approximate residual.}
+
+    \label{fig:practical_ripple_ccm5}
+\end{figure}
+
+The increase in output ripple with input
+voltage is consistent with the larger
+inductor-current ripple expected in CCM.
+
+Using the simulated current ripple of
+\SI{36.82}{\milli\ampere} at
+\SI{5}{\volt} input and the inferred
+capacitor ESR of \SI{0.24}{\ohm},
+the approximate ESR-related voltage
+variation is
+
+\begin{equation}
+\begin{aligned}
+    \Delta V_{\mathrm{ESR,pp}}
+    &\approx
+    \Delta I_LR_{\mathrm{ESR}}
+    \\
+    &=(36.82\times10^{-3})(0.24)
+    \\
+    &\approx
+    \SI{8.84}{\milli\volt}.
+\end{aligned}
+\end{equation}
+
+The corresponding ideal capacitive
+ripple estimate is
+
+\begin{equation}
+    \Delta V_{C,\mathrm{pp}}
+    \approx
+    \frac{36.82\times10^{-3}}
+    {8(100\times10^3)(220\times10^{-6})}
+    \approx
+    \SI{0.209}{\milli\volt}.
+\end{equation}
+
+These first-order estimates indicate that
+the ESR-related contribution is substantially
+larger than the ideal capacitive contribution
+within the assumed model.
+
+The estimates should not be interpreted as
+an exact decomposition of the simulated or
+measured ripple, since the two contributions
+need not attain their extrema simultaneously.
+
+Furthermore, the experimental waveforms
+contain switching-synchronous features
+that may include contributions from
+switching transients, layout parasitics,
+and measurement pickup.
+
+
+\subsubsection{Ripple in Discontinuous Conduction Mode}
+
+At a load resistance of \SI{120}{\ohm},
+the converter operates under light-load
+conditions consistent with DCM.
+
+The simulated ripple is
+\SI{6.332}{\milli\volt} at
+\SI{3}{\volt} input and
+\SI{6.441}{\milli\volt} at
+\SI{5}{\volt} input.
+
+A representative simulated DCM waveform
+is shown in \cref{fig:sim_ripple_dcm}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/simulation/ripple-dcm.png}
+
+    \caption{Simulated output-voltage ripple in
+    DCM at $V_{\mathrm{in}}=\SI{5}{\volt}$
+    and $R_L=\SI{120}{\ohm}$.}
+
+    \label{fig:sim_ripple_dcm}
+\end{figure}
+
+The experimentally recorded direct ripple
+is estimated from the assigned full-record captures as \SI{5.347}{\milli\volt} and
+\SI{6.497}{\milli\volt} at input voltages
+of \SI{3}{\volt} and \SI{5}{\volt},
+respectively.
+
+The corresponding approximate residuals
+are \SI{4.956}{\milli\volt} and
+\SI{5.453}{\milli\volt}, conditional on the inferred probe roles.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\linewidth]
+    {figures/experimental/ripple-dcm.png}
+
+    \caption{Experimental output-ripple analysis
+    at $V_{\mathrm{in}}=\SI{5}{\volt}$ and
+    $R_L=\SI{120}{\ohm}$ under light-load
+    conditions consistent with DCM; full-record magnitudes with inferred probe assignments.}
+
+    \label{fig:practical_ripple_dcm5}
+\end{figure}
+
+In DCM, the inductor current contains
+a finite near-zero-current interval,
+during which the output capacitor
+supplies the load.
+
+The resulting capacitor-current waveform
+differs from its CCM counterpart,
+modifying the output-ripple shape
+and magnitude.
+
+At \SI{5}{\volt} input, both simulation
+and experiment exhibit smaller ripple
+at the light-load operating point than
+at the full-load operating point.
+
+However, at \SI{3}{\volt} input,
+the simulation predicts a slightly
+larger ripple at \SI{120}{\ohm}
+than at \SI{12}{\ohm}, whereas
+the experimental results indicate
+the opposite trend.
+
+Therefore, the available results do not
+support a general conclusion that
+entering DCM necessarily reduces the
+output-voltage ripple.
+
+
+\subsubsection{Comparison with the Ripple Specification}
+
+The original design specification requires
+
+\begin{equation}
+    \Delta V_{\mathrm{out,pp}}
+    \leq
+    \SI{1.2}{\milli\volt}.
+\end{equation}
+
+None of the four investigated operating
+conditions satisfies this target in
+the reported simulation or experimental
+characterization.
+
+At the nominal full-load condition,
+the approximate experimental residuals
+correspond to
+
+\begin{align}
+    r_{\mathrm{out,3V}}
+    &\approx
+    \frac{5.870}{1200}\times100
+    =0.489\%,
+    \\
+    r_{\mathrm{out,5V}}
+    &\approx
+    \frac{9.123}{1200}\times100
+    =0.760\%.
+\end{align}
+
+These values exceed the nominal $0.1\%$
+ripple target by factors of approximately
+4.89 and 7.60, respectively.
+
+The output capacitor-bank ESR, switching
+parasitics, and measurement limitations
+are important considerations when
+interpreting the excessive ripple.
+
+The equivalent ESR used in the simulation
+was inferred from the experimental
+full-load ripple measurements.
+
+Consequently, the agreement between
+the simulated and experimental ripple
+magnitudes at these operating points
+does not constitute independent
+validation of the inferred ESR.
+
+The output-ripple specification is
+therefore classified as unmet in
+the present implementation.
+
+
+% ==================================================
+\subsection{Power-Conversion Efficiency}
+\label{subsec:results-efficiency}
+% ==================================================
+
+The simulated and experimental power-stage
+efficiencies are evaluated over the input-voltage
+range from \SI{3}{\volt} to \SI{5}{\volt}
+at a constant load resistance of
+\SI{22}{\ohm}.
+
+The power-accounting boundaries and calculation
+methodologies are established in
+\cref{subsec:system-boundary,subsec:experimental-efficiency}.
+
+The corresponding input-current and power values
+are summarized in
+\cref{tab:combined-power-results}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Simulated and experimental electrical
+    power measurements and estimates at
+    $R_L=\SI{22}{\ohm}$.}
+    \label{tab:combined-power-results}
+    \small
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}c ccc ccc@{}}
+        \toprule
+
+        & \multicolumn{3}{c}{\textbf{Simulation}}
+        & \multicolumn{3}{c}{\textbf{Experiment}} \\
+
+        \cmidrule(lr){2-4}
+        \cmidrule(lr){5-7}
+
+        $\Vin$ &
+        $I_{\mathrm{in}}$ &
+        $P_{\mathrm{main}}$ &
+        $P_{\mathrm{out}}$ &
+        $I_{\mathrm{in}}$ &
+        $P_{\mathrm{main}}$ &
+        $P_{\mathrm{out}}$ \\
+
+        (V) & (mA) & (mW) & (mW)
+            & (mA) & (mW) & (mW) \\
+
+        \midrule
+
+        3.0 & 30.653 & 91.959  & 65.495
+            & 32 & 96.0  & 65.45 \\
+
+        3.5 & 27.405 & 95.919  & 65.496
+            & 29 & 101.5 & 65.45 \\
+
+        4.0 & 25.144 & 100.575 & 65.497
+            & 27 & 108.0 & 65.45 \\
+
+        4.5 & 23.529 & 105.881 & 65.497
+            & 25 & 112.5 & 65.45 \\
+
+        5.0 & 22.372 & 111.862 & 65.498
+            & 23 & 115.0 & 65.45 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The experimental output power is approximately
+
+\begin{equation}
+    P_{\mathrm{out}}
+    \approx
+    \frac{1.2^2}{22}
+    =
+    \SI{65.45}{\milli\watt}.
+\end{equation}
+
+The corresponding efficiency values are
+presented in \cref{tab:combined-efficiency}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of simulated and experimental
+    efficiency at $R_L=\SI{22}{\ohm}$.}
+    \label{tab:combined-efficiency}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabular}{@{}ccccc@{}}
+        \toprule
+
+        $\Vin$ &
+        $\eta_{\mathrm{stage,sim}}$ &
+        $\eta_{\mathrm{stage,exp}}$ &
+        $\eta_{\mathrm{overall,exp}}$ &
+        Difference \\
+
+        (V) & (\%) & (\%) & (\%) & (pp) \\
+
+        \midrule
+
+        3.0 & 71.22 & 68.18 & 34.09 & 3.04 \\
+        3.5 & 68.28 & 64.49 & 33.14 & 3.79 \\
+        4.0 & 65.12 & 60.61 & 32.09 & 4.51 \\
+        4.5 & 61.86 & 58.18 & 31.39 & 3.68 \\
+        5.0 & 58.55 & 56.92 & 31.02 & 1.63 \\
+
+        \bottomrule
+    \end{tabular}
+
+    \vspace{3pt}
+
+    \parbox{\linewidth}{\footnotesize
+    Difference denotes simulated minus
+    experimental power-stage efficiency
+    in percentage points.
+    Overall experimental efficiency includes
+    the estimated auxiliary supply power
+    of \SI{96}{\milli\watt}.}
+\end{table}
+
+
+\subsubsection{Power-Stage Efficiency Comparison}
+
+The variation in power-stage efficiency
+with input voltage is illustrated in
+\cref{fig:combined-stage-efficiency}.
+
+\begin{figure}[htbp]
+    \centering
+
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=0.88\linewidth,
+            height=6.5cm,
+            xlabel={Input voltage (V)},
+            ylabel={Power-stage efficiency (\%)},
+            xmin=2.9,
+            xmax=5.1,
+            ymin=50,
+            ymax=75,
+            xtick={3,3.5,4,4.5,5},
+            ytick={50,55,60,65,70,75},
+            grid=major,
+            grid style={gray!20},
+            tick align=outside,
+            legend style={
+                at={(0.97,0.97)},
+                anchor=north east,
+                draw=none,
+                fill=white,
+                font=\small
+            },
+            label style={font=\small},
+            tick label style={font=\small}
+        ]
+
+        \addplot[
+            blue!70!black,
+            thick,
+            mark=*,
+            mark size=2.2pt
+        ] coordinates {
+            (3.0,71.22)
+            (3.5,68.28)
+            (4.0,65.12)
+            (4.5,61.86)
+            (5.0,58.55)
+        };
+
+        \addlegendentry{Simulation}
+
+        \addplot[
+            black,
+            thick,
+            dashed,
+            mark=square*,
+            mark size=2.2pt
+        ] coordinates {
+            (3.0,68.18)
+            (3.5,64.49)
+            (4.0,60.61)
+            (4.5,58.18)
+            (5.0,56.92)
+        };
+
+        \addlegendentry{Experiment}
+
+        \end{axis}
+    \end{tikzpicture}
+
+    \caption{Comparison of simulated and experimental
+    main-input-referenced power-stage efficiency
+    at $R_L=\SI{22}{\ohm}$.
+    Auxiliary supply power is excluded.}
+
+    \label{fig:combined-stage-efficiency}
+\end{figure}
+
+% This figure may be replaced by the verified
+% comparative Python-generated repository plot
+% during final report integration.
+
+The simulated power-stage efficiency decreases
+monotonically from $71.22\%$ to $58.55\%$
+as the input voltage increases from
+\SI{3}{\volt} to \SI{5}{\volt}.
+
+The corresponding experimental efficiency
+decreases from $68.18\%$ to $56.92\%$.
+
+The reductions are 12.67 and 11.26
+percentage points for simulation and
+experiment, respectively.
+
+The simulated efficiency is higher
+than the experimental efficiency at
+all five operating points, with
+differences ranging from 1.63 to
+4.51 percentage points.
+
+Nevertheless, both sets of results
+exhibit the same decreasing efficiency
+trend with increasing input voltage.
+
+The numerical differences may arise
+from semiconductor model approximations,
+component tolerances, parasitic effects,
+and experimental measurement uncertainty.
+
+The available measurements do not
+establish a quantitative separation
+of these individual contributions.
+
+
+\subsubsection{Interpretation of Main-Input Power Loss}
+
+Although the input current decreases
+with increasing input voltage,
+the main input power increases.
+
+In the simulation, the main input
+power increases from approximately
+\SI{91.96}{\milli\watt} to
+\SI{111.86}{\milli\watt}.
+
+The corresponding experimental
+input power increases from
+\SI{96}{\milli\watt} to
+\SI{115}{\milli\watt}.
+
+Since the output power remains
+approximately constant, the
+main-input-referenced power
+difference increases from
+\SI{30.55}{\milli\watt} to
+\SI{49.55}{\milli\watt}
+in the experimental converter.
+
+The measured inductor winding resistance
+contributes substantially to the
+conduction losses.
+
+At the nominal \SI{22}{\ohm} load,
+the average output current is
+
+\begin{equation}
+    I_{\mathrm{out}}
+    \approx
+    \frac{1.2}{22}
+    =
+    \SI{54.55}{\milli\ampere}.
+\end{equation}
+
+Consequently, the winding loss is
+bounded below by
+
+\begin{equation}
+\begin{aligned}
+    P_{\mathrm{DCR}}
+    &\geq I_{\mathrm{out}}^2R_{\mathrm{DCR}}
+    \\
+    &=
+    (0.05455)^2(4.2)
+    \\
+    &\approx
+    \SI{12.50}{\milli\watt}.
+\end{aligned}
+\end{equation}
+
+The actual winding loss additionally
+includes the contribution of the
+inductor-current ripple.
+
+Other contributors include diode
+conduction losses, PMOS conduction
+and switching losses, gate-driving
+losses, and circuit parasitics.
+
+The observed efficiency trend is
+consistent with increased total
+main-input-referenced losses at
+higher input voltages.
+
+However, the individual contributions
+of these loss mechanisms are not
+independently quantified in the
+present characterization.
+
+
+\subsubsection{Effect of Auxiliary Power Consumption}
+
+The auxiliary control circuitry
+consumes approximately
+\SI{96}{\milli\watt}, as estimated
+in \cref{eq:experimental-auxiliary-power}.
+
+This consumption is significant
+relative to the delivered output
+power of approximately
+\SI{65.45}{\milli\watt}.
+
+At \SI{3}{\volt} input, the
+main-input-referenced efficiency is
+
+\begin{equation}
+    \eta_{\mathrm{stage}}
+    \approx
+    \frac{65.45}{96}\times100
+    =
+    68.18\%.
+\end{equation}
+
+Including the auxiliary supply power,
+
+\begin{equation}
+    \eta_{\mathrm{overall}}
+    \approx
+    \frac{65.45}{96+96}\times100
+    =
+    34.09\%.
+\end{equation}
+
+Over the investigated input-voltage
+range, the reported overall prototype
+efficiency decreases from $34.09\%$
+to $31.02\%$.
+
+The difference between the power-stage
+and overall efficiencies demonstrates
+the importance of control-circuit
+power consumption in low-power
+converter applications.
+
+Assuming a fixed auxiliary consumption
+of \SI{96}{\milli\watt}, even a
+hypothetically lossless main power
+stage would yield an overall
+efficiency no greater than
+
+\begin{equation}
+\begin{aligned}
+    \eta_{\mathrm{overall,max}}
+    &=
+    \frac{
+        P_{\mathrm{out}}
+    }{
+        P_{\mathrm{out}}+P_{\mathrm{aux}}
+    }
+    \times100\%
+    \\
+    &\approx
+    \frac{65.45}{65.45+96}
+    \times100\%
+    \\
+    &\approx
+    \boxed{40.54\%}.
+\end{aligned}
+\end{equation}
+
+This bound illustrates the limitation
+imposed by the auxiliary circuitry
+at the investigated output-power
+level.
+
+The externally generated PWM ramp
+and laboratory equipment power
+consumption remain excluded from
+the reported overall efficiency.
+
+Consequently, these results do not
+represent the efficiency of a
+fully self-contained converter.
+
+
+% ==================================================
+\subsection{Stability and Dynamic Behaviour}
+\label{subsec:results-stability}
+% ==================================================
+
+The analytical stability assessment in
+\cref{subsec:analytical-loop-gain}
+provides predicted crossover frequencies
+and phase margins for the ideal averaged
+CCM model.
+
+The experimental and simulated
+steady-state results demonstrate
+effective voltage regulation at the
+investigated operating points.
+
+However, these observations do not
+independently establish the frequency-domain
+stability margins of the complete
+switching converter.
+
+In particular, the analytical model
+does not fully incorporate practical
+passive-component nonidealities,
+operational-amplifier bandwidth,
+comparator delays, switching dynamics,
+or limiter activation.
+
+Furthermore, the ideal CCM model
+does not characterize the light-load
+DCM operating condition.
+
+The original characterization report
+does not provide a complete quantified
+set of startup, line-transient,
+load-transient, and experimental
+loop-gain measurements.
+
+Consequently, a comprehensive validation
+of closed-loop stability and dynamic
+performance throughout the operating
+envelope remains incomplete.
+
+\subsubsection{Historical Line-Transient Investigation}
+
+A separate development-stage switching fixture was simulated at $R_L=\SI{12}{\ohm}$ with a 3--5--3 V input transition. The rising and falling ramps start at 30 and 45 ms and each lasts \SI{10}{\micro\second}. The fixture includes a 20 ms behavioural reference ramp, a \SI{0.65}{\volt} command clip, \SI{330}{\micro\henry} and \SI{220}{\micro\farad} nominal passives, and a 50 ns maximum timestep with compression disabled. It omits the final winding resistance and capacitor ESR. The archived sweep varies the fixture parameter $K$; it is not a new simulation of the final hardware.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical line-step results, extracted from archived waveforms during the project audit. Deviations are relative to 1.200 V.}
+\label{tab:historical-line-step}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$K$ & Rise (mV) & Fall (mV) & Rise settle (ms) & Fall settle (ms) \\
+\midrule
+2.0 & +110.49 & $-105.59$ & 2.060 & 2.115 \\
+2.4 & +92.09 & $-89.32$ & 1.927 & 1.935 \\
+2.8 & +79.06 & $-76.99$ & 1.818 & 1.796 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The extrema are evaluated over 30--43 ms and 45--58 ms. Settling is the time from the start of each edge to the first stored sample after the last excursion outside $1.200\,\mathrm{V}\pm12\,\mathrm{mV}$ within its observation window. Increasing $K$ reduced deviations and settling times in these three archived runs; the physical response and final-model response remain unverified. These values are historical audit extractions; the original transient waveform archive is not bundled in the candidate repository.
+
+
+% ==================================================
+\subsection{Comparison with Linear Voltage Regulation}
+\label{subsec:results-linear-comparison}
+% ==================================================
+
+The developed buck converter is compared
+with a previously implemented NMOS
+linear voltage regulator having comparable
+input- and output-voltage specifications.
+
+Both regulators are designed to produce
+an approximately \SI{1.2}{\volt}
+output over an input-voltage range
+of \SIrange{3}{5}{\volt}.
+
+The linear regulator employs continuous
+control of an NMOS series pass
+transistor, whereas the buck converter
+regulates the output through periodic
+switching and LC energy transfer.
+
+For an ideal linear regulator with
+negligible control-circuit consumption
+and approximately equal input and
+output currents, the pass-stage
+efficiency is bounded by
+
+\begin{equation}
+    \eta_{\mathrm{linear,ideal}}
+    =
+    \frac{V_{\mathrm{out}}}{V_{\mathrm{in}}}
+    \times100\%.
+\end{equation}
+
+At an input voltage of \SI{3}{\volt}
+and an output voltage of
+\SI{1.2}{\volt},
+
+\begin{equation}
+    \eta_{\mathrm{linear,ideal}}
+    =
+    40\%.
+\end{equation}
+
+The principal characteristics of
+the two experimental implementations
+are compared in
+\cref{tab:linear_buck_comparison}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of the practical NMOS
+    linear regulator and PMOS buck converter.}
+    \label{tab:linear_buck_comparison}
+    \small
+    \renewcommand{\arraystretch}{1.3}
+
+    \begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+        \toprule
+
+        \textbf{Parameter} &
+        \textbf{Linear regulator} &
+        \textbf{Buck converter} \\
+
+        \midrule
+
+        Regulation mechanism &
+        Continuous pass-transistor control &
+        PWM switching \\
+
+        Main transistor &
+        2N7000 NMOS &
+        AO3401A PMOS \\
+
+        Input-voltage range &
+        \SIrange{3}{5}{\volt} &
+        \SIrange{3}{5}{\volt} \\
+
+        Nominal output voltage &
+        \SI{1.2}{\volt} &
+        \SI{1.2}{\volt} \\
+
+        Practical line regulation &
+        No resolved variation &
+        No resolved variation \\
+
+        Load used for efficiency measurement &
+        \SI{18}{\ohm} &
+        \SI{22}{\ohm} \\
+
+        Stage efficiency at \SI{3}{\volt} &
+        $39.22\%$ &
+        $68.18\%$ \\
+
+        Reported overall efficiency
+        at \SI{3}{\volt} &
+        $27.78\%$ &
+        $34.09\%$ \\
+
+        Auxiliary supply &
+        $\pm\SI{12}{\volt}$ &
+        \SI{12}{\volt} \\
+
+        Output characteristics &
+        No intentional switching ripple &
+        Switching-frequency ripple \\
+
+        Circuit complexity &
+        Relatively low &
+        Higher \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+At an input voltage of \SI{3}{\volt},
+the buck converter exhibits a
+main-input-referenced efficiency
+improvement of
+
+\begin{equation}
+    68.18-39.22
+    =
+    28.96
+    \quad\text{percentage points}.
+\end{equation}
+
+When the respective auxiliary power
+supplies are included, the reported
+efficiency improvement decreases to
+
+\begin{equation}
+    34.09-27.78
+    =
+    6.31
+    \quad\text{percentage points}.
+\end{equation}
+
+The results illustrate the efficiency
+advantage of switching regulation,
+together with the substantial effect
+of control-circuit power consumption.
+
+The two efficiency measurements were
+obtained at different load resistances.
+
+Consequently, the reported values
+represent a comparison of the two
+experimental implementations rather
+than an identical-load benchmark.
+
+The buck converter additionally
+requires PWM generation, gate driving,
+an LC output filter, and feedback
+compensation.
+
+Its higher circuit complexity and
+switching-related output ripple must
+therefore be considered alongside
+the improvement in power-stage
+efficiency.
+
+The linear-regulator efficiency figures are historically reported values from the original laboratory report. The underlying linear-regulator power measurements are not available in the present evidence bundle for independent recalculation.
+
+
+% ==================================================
+\subsection{Assessment of Design Objectives}
+\label{subsec:design-compliance}
+% ==================================================
+
+The converter performance is assessed against
+the original electrical specifications
+established in \cref{tab:requirements}.
+
+The resulting assessment is summarized in
+\cref{tab:design-compliance}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Assessment of converter performance
+    against the original design specifications.}
+    \label{tab:design-compliance}
+    \small
+    \renewcommand{\arraystretch}{1.35}
+
+    \begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+        \toprule
+
+        \textbf{Specification} &
+        \textbf{Experimental result} &
+        \textbf{Assessment} \\
+
+        \midrule
+
+        Input range:
+        \SIrange{3}{5}{\volt} &
+        Characterized over the specified
+        input range &
+        Demonstrated at sampled
+        operating points \\
+
+        Nominal output:
+        \SI{1.2}{\volt} &
+        \SIrange{1.199}{1.202}{\volt}
+        during load characterization &
+        Nominal regulation demonstrated;
+        no numerical DC tolerance specified \\
+
+        Maximum nominal load current:
+        \SI{100}{\milli\ampere} &
+        Approximately \SI{100}{\milli\ampere}
+        at \SI{12}{\ohm} &
+        Nominal full-load operation demonstrated \\
+
+        Switching frequency:
+        \SI{100}{\kilo\hertz} &
+        \SIrange{99.59}{100.10}{\kilo\hertz}
+        during line characterization &
+        Approximately achieved \\
+
+        Maximum peak-to-peak ripple:
+        \SI{1.2}{\milli\volt} &
+        Direct measurements between
+        \SI{5.347}{\milli\volt} and
+        \SI{9.844}{\milli\volt} (light-load roles inferred) &
+        Not achieved \\
+
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+The converter demonstrates effective
+DC voltage regulation over the sampled
+input-voltage and load-current conditions,
+together with the expected adjustment
+of switching duty cycle and transition
+between conduction modes.
+
+The principal performance limitations
+are the excessive output-voltage ripple,
+inductor winding losses, substantial
+auxiliary power consumption, and
+incomplete quantitative dynamic-response
+validation.
+
+The simulation reproduces several
+important trends of the experimental
+converter, particularly the duty-cycle
+adjustment and decreasing power-stage
+efficiency with increasing input voltage.
+
+However, differences in component models,
+control-voltage characteristics,
+measurement resolution, and circuit
+configurations limit the extent to which
+the simulation can be considered a
+fully validated representation of the
+physical prototype.
+The results establish a functioning
+closed-loop switching converter while
+also identifying clear opportunities
+for improving its electrical performance
+and implementation efficiency.

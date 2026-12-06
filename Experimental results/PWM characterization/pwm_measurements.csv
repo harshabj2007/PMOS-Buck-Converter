@@ -1,0 +1,7 @@
+control_voltage_V,ideal_negative_duty_pct,measured_negative_duty_pct,error_percentage_points,ramp_min_V,ramp_max_V,nominal_switching_frequency_kHz,oscilloscope_capture
+0.5,30.00,28.08,-1.92,0.2,1.2,100,Vctrl=0.5.PNG
+0.6,40.00,38.52,-1.48,0.2,1.2,100,Vctrl=0.6.PNG
+0.7,50.00,48.72,-1.28,0.2,1.2,100,Vctrl=0.7.PNG
+0.8,60.00,58.88,-1.12,0.2,1.2,100,Vctrl=0.8.PNG
+0.9,70.00,68.98,-1.02,0.2,1.2,100,Vctrl=0.9.PNG
+1.0,80.00,78.96,-1.04,0.2,1.2,100,Vctrl=1.0.PNG

@@ -1,0 +1,26 @@
+* AO3401A PM-3B: ideal-drive, resistive-load switching at 100 kHz
+* Not the BJT gate driver or inductive buck stage. Load current varies with VIN.
+.include "../../../Models/external/AO3401A.mod"
+.temp 27
+.param VIN=3
+VSRC S 0 {VIN}
+VDRV DRV 0 PULSE({VIN} 0 2u 10n 10n 4u 10u)
+RGATE DRV G 47
+RGS G S 100k
+XQ1 D G S AO3401A
+RLOAD D 0 47
+.step param VIN list 3 4 5
+.tran 0 35u 0 2n
+.options plotwinsize=0
+* Use first relevant crossing after 10 us: second complete drive cycle.
+* Driver midpoint -> drain midpoint intervals; NOT datasheet delay definitions.
+.meas TRAN T_ON TRIG V(DRV) VAL={VIN/2} TD=10u FALL=1
++ TARG V(D) VAL={VIN/2} TD=10u RISE=1
+.meas TRAN T_OFF TRIG V(DRV) VAL={VIN/2} TD=10u RISE=1
++ TARG V(D) VAL={VIN/2} TD=10u FALL=1
+* Drain 10-90% and 90-10%, referenced to supply VIN.
+.meas TRAN T_RISE TRIG V(D) VAL={0.1*VIN} TD=10u RISE=1
++ TARG V(D) VAL={0.9*VIN} TD=10u RISE=1
+.meas TRAN T_FALL TRIG V(D) VAL={0.9*VIN} TD=10u FALL=1
++ TARG V(D) VAL={0.1*VIN} TD=10u FALL=1
+.end

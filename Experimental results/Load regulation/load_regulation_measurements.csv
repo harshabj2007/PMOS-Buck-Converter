@@ -1,0 +1,9 @@
+input_voltage_V,load_resistance_ohm,output_voltage_V,control_voltage_V,positive_switching_node_duty_pct,conduction_mode_inferred,oscilloscope_capture
+3,120,1.202,0.614,42.53,DCM,Vin3RL120.PNG
+3,47,1.202,0.688,48.71,CCM,Vin3RL47.PNG
+3,22,1.200,0.733,52.44,CCM,Vin3RL22.PNG
+3,12,1.199,0.814,58.43,CCM,Vin3RL12.PNG
+5,120,1.202,0.378,22.99,DCM,Vin5RL120.PNG
+5,47,1.201,0.464,30.22,CCM,Vin5RL47.PNG
+5,22,1.200,0.504,32.85,CCM,Vin5RL22.PNG
+5,12,1.200,0.564,36.36,CCM,Vin5RL12.PNG

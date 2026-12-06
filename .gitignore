@@ -1,0 +1,9 @@
+# Local external models and simulator outputs (case-sensitive)
+/Simulation/Models/external/*
+!/Simulation/Models/external/README.md
+*.log
+*.raw
+*.net
+*.op.raw
+__pycache__/
+.venv/

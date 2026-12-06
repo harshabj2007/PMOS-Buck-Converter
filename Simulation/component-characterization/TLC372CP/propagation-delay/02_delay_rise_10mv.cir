@@ -1,0 +1,29 @@
+* TLC372CP M3-A: LOW-to-HIGH output, 100 mV step, 10 mV final overdrive
+* Single edge avoids measuring the opposite transition with 90 mV overdrive.
+* IN-=0.5 V, IN+ 0.41 -> 0.51 V at 2 us, with 1 ns transition.
+* TI SLCS114F table: 5 V, 25 C, 5.1k pull-up, 15 pF total, output at 1.4 V.
+.include "../../../Models/custom/TLC372CP_mod.lib"
+.temp 25
+VCC VDD 0 5
+VPU VPU 0 5
+VM INM 0 0.5
+VP INP 0 PWL(0 0.41 2u 0.41 2.001u 0.51 6u 0.51)
+VP2 INP2 0 0.4
+VM2 INM2 0 0.5
+XU1 N1 INM INP 0 INP2 INM2 N2 VDD TLC372CP_CUSTOM
+RPU VPU N1 5.1k
+* Model COUT=5p; external CL=10p gives nominal 15p total.
+CL N1 0 10p
+RPU2 VPU N2 5.1k
+CDEC VDD 0 100n
+.options plotwinsize=0
+.tran 0 6u 0 0.2n
+.meas TRAN T_INPUT WHEN V(INP,INM)=0 RISE=1
+.meas TRAN T_OUTPUT WHEN V(N1)=1.4 RISE=1
+.meas TRAN TPLH PARAM T_OUTPUT-T_INPUT
+* Datasheet describes response from input step to 1.4 V output.
+* Also record from the explicit 2 us step start, exposing timing convention.
+.meas TRAN RESPONSE_FROM_STEP PARAM T_OUTPUT-2u
+.meas TRAN VOUT_BEFORE FIND V(N1) AT=1.9u
+.meas TRAN VOUT_AFTER FIND V(N1) AT=5.5u
+.end
